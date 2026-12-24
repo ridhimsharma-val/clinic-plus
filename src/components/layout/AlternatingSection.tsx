@@ -85,16 +85,16 @@ export function AlternatingSection({
       className={`relative z-0 min-h-[86vh] py-20 lg:py-28 flex items-center px-6 lg:px-14 max-w-[1440px] mx-auto w-full ${className}`}
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center w-full">
-        {/* Tooth Lane (open air on desktop; compact divider pill on mobile) */}
-        <div className={`lg:col-span-4 ${laneOrderClass}`}>
-          <div className="hidden lg:flex lg:flex-col lg:justify-end lg:min-h-[380px]">
-            <p className="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--ink-muted)]">
+        {/* Tooth Lane (open air on desktop with bottom-anchored mono label; compact divider pill on mobile) */}
+        <div className={`lg:col-span-4 self-stretch flex flex-col ${laneOrderClass}`}>
+          <div className="hidden lg:flex flex-col flex-1 justify-end mt-auto pt-64 lg:pt-80 relative z-20">
+            <p className="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--ink-muted)] tabular-nums">
               {indexLabel} · {laneTag}
             </p>
           </div>
 
           <div className="lg:hidden flex justify-center">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-ice)] border border-[var(--border-subtle)] px-3.5 py-1.5 font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--ink-muted)]">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-ice)] border border-[var(--border-subtle)] px-3.5 py-1.5 font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--ink-muted)] tabular-nums">
               <svg
                 width="13"
                 height="13"
@@ -118,12 +118,12 @@ export function AlternatingSection({
           </div>
         </div>
 
-        {/* Expanding Content Panel */}
-        <div className={`lg:col-span-8 relative z-20 ${panelOrderClass}`}>
+        {/* Expanding Content Panel (z-20 directly on clipped element so tooth glides behind) */}
+        <div className={`lg:col-span-8 ${panelOrderClass}`}>
           <div
             ref={panelRef}
             data-tooth-side={toothSide}
-            className="expanding-panel"
+            className="expanding-panel relative z-20"
           >
             {children}
           </div>

@@ -63,9 +63,12 @@ export function HeroSection() {
             <span>4,200+ smiles restored</span>
           </div>
 
-          <div className="flex flex-col items-end gap-16 w-full max-w-[260px]">
+          <div className="flex flex-col items-end gap-16 w-full max-w-[290px]">
             <div className="flex items-center gap-3.5 w-full justify-end">
-              <span className="h-px flex-1 bg-[var(--accent)]/35" />
+              <div className="flex items-center shrink-0" aria-hidden="true">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+                <span className="w-14 xl:w-20 h-px bg-[var(--accent)]/35" />
+              </div>
               <div className="text-right">
                 <p className="text-xs font-semibold text-[var(--ink-primary)]">
                   5-Axis Ceramic Crown
@@ -77,7 +80,10 @@ export function HeroSection() {
             </div>
 
             <div className="flex items-center gap-3.5 w-full justify-end">
-              <span className="h-px flex-1 bg-[var(--ink-muted)]/30" />
+              <div className="flex items-center shrink-0" aria-hidden="true">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+                <span className="w-14 xl:w-20 h-px bg-[var(--accent)]/35" />
+              </div>
               <div className="text-right">
                 <p className="text-xs font-semibold text-[var(--ink-primary)]">
                   Guided Titanium Fit
