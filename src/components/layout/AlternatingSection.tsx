@@ -87,7 +87,7 @@ export function AlternatingSection({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center w-full">
         {/* Tooth Lane (open air on desktop with bottom-anchored mono label; compact divider pill on mobile) */}
         <div className={`lg:col-span-4 self-stretch flex flex-col ${laneOrderClass}`}>
-          <div className="hidden lg:flex flex-col flex-1 justify-end self-end w-full mt-auto pt-80 lg:pt-[26rem] relative z-20">
+          <div className="hidden lg:flex flex-col flex-1 justify-end self-end w-full mt-auto pt-80 lg:pt-[28rem] relative z-20">
             <p className="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--ink-muted)] tabular-nums">
               {indexLabel} · {laneTag}
             </p>

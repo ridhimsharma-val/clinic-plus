@@ -27,7 +27,7 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     pose: {
       x: '-32vw',
       y: '-2vh',
-      scale: 0.9,
+      scale: 0.87,
       rotateZ: 7,
       rotateY: 14,
       rotateX: 3,
@@ -43,7 +43,7 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     pose: {
       x: '32vw',
       y: '-2vh',
-      scale: 0.88,
+      scale: 0.86,
       rotateZ: -7,
       rotateY: -14,
       rotateX: 4,
@@ -59,7 +59,7 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     pose: {
       x: '-32vw',
       y: '-2vh',
-      scale: 0.92,
+      scale: 0.89,
       rotateZ: 6,
       rotateY: 12,
       rotateX: 6,
@@ -75,7 +75,7 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     pose: {
       x: '32vw',
       y: '-2vh',
-      scale: 0.88,
+      scale: 0.86,
       rotateZ: -6,
       rotateY: -12,
       rotateX: 2,
@@ -108,7 +108,7 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     pose: {
       x: '-32vw',
       y: '-2vh',
-      scale: 0.88,
+      scale: 0.86,
       rotateZ: 6,
       rotateY: 14,
       rotateX: 3,
@@ -141,7 +141,7 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     pose: {
       x: '32vw',
       y: '-2vh',
-      scale: 0.88,
+      scale: 0.86,
       rotateZ: -6,
       rotateY: -14,
       rotateX: 3,
@@ -376,7 +376,7 @@ export function useToothChoreography(): void {
       });
 
       mm.add('(min-width: 1024px) and (max-width: 1279px)', () => {
-        setupScrollChoreography(targets, 0.89, prefersReducedMotion);
+        setupScrollChoreography(targets, 0.92, prefersReducedMotion);
       });
     });
 

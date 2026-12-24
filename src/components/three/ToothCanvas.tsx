@@ -121,13 +121,15 @@ export function ToothCanvas() {
       aria-hidden="true"
       className="fixed inset-0 z-[1] pointer-events-none hidden lg:block overflow-hidden"
     >
-      <div className="relative w-full h-full flex items-center justify-center [perspective:1100px] [transform-style:preserve-3d]">
-        {/* Ambient Halo Layer */}
+      {/* Flat ambient halo kept outside preserve-3d so tilted crown never intersects glow plane */}
+      <div className="absolute inset-0 flex items-center justify-center">
         <div
           ref={glowRef}
-          className="absolute w-[680px] h-[680px] rounded-full bg-[radial-gradient(circle,rgba(91,115,245,0.16)_0%,rgba(190,205,255,0.10)_42%,transparent_72%)] blur-2xl will-change-transform"
+          className="w-[740px] h-[740px] rounded-full bg-[radial-gradient(circle,rgba(91,115,245,0.14)_0%,rgba(190,205,255,0.08)_44%,transparent_72%)] blur-2xl will-change-transform"
         />
+      </div>
 
+      <div className="relative z-10 w-full h-full flex items-center justify-center [perspective:1100px] [transform-style:preserve-3d]">
         {/* Floating Tooth Assembly Wrapper */}
         <div
           ref={assemblyRef}
@@ -143,7 +145,7 @@ export function ToothCanvas() {
                 draggable={false}
                 onLoad={() => ScrollTrigger.refresh()}
                 onError={() => setCrownError(true)}
-                className="w-[min(315px,34vw,42vh)] xl:w-[min(368px,34vw,42vh)] h-auto select-none object-contain brightness-[1.03] saturate-[0.70] contrast-[1.03] hue-rotate-[6deg] drop-shadow-[0_32px_52px_rgba(32,48,96,0.18)]"
+                className="w-[clamp(320px,26vw,440px)] max-h-[42vh] h-auto object-contain select-none saturate-[0.80] contrast-[1.04] brightness-[0.98] drop-shadow-[0_36px_58px_rgba(32,48,96,0.16)]"
               />
             )}
           </div>
@@ -162,7 +164,7 @@ export function ToothCanvas() {
                   draggable={false}
                   onLoad={() => ScrollTrigger.refresh()}
                   onError={() => setImplantError(true)}
-                  className="w-[min(156px,16.5vw,20vh)] xl:w-[min(177px,16.5vw,20vh)] h-auto select-none object-contain drop-shadow-[0_26px_40px_rgba(24,36,72,0.16)]"
+                  className="w-[clamp(140px,11.5vw,190px)] max-h-[30vh] h-auto object-contain select-none drop-shadow-[0_28px_44px_rgba(24,36,72,0.15)]"
                 />
               )}
             </div>
@@ -171,7 +173,7 @@ export function ToothCanvas() {
           {/* Elliptical Contact Shadow */}
           <div
             ref={shadowRef}
-            className="w-[195px] h-[24px] mt-4 rounded-full bg-[radial-gradient(ellipse,rgba(43,59,107,0.16)_0%,transparent_72%)] blur-sm will-change-transform"
+            className="w-[220px] h-[26px] mt-4 rounded-full bg-[radial-gradient(ellipse,rgba(43,59,107,0.16)_0%,transparent_72%)] blur-sm will-change-transform"
           />
         </div>
       </div>
