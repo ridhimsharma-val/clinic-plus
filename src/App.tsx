@@ -5,7 +5,10 @@ import { Navbar } from './components/layout/Navbar';
 import { AboutSection } from './components/sections/AboutSection';
 import { HeroSection } from './components/sections/HeroSection';
 import { ProcessSection } from './components/sections/ProcessSection';
+import { ResultsSection } from './components/sections/ResultsSection';
 import { ServicesSection } from './components/sections/ServicesSection';
+import { StoriesSection } from './components/sections/StoriesSection';
+import { TeamSection } from './components/sections/TeamSection';
 import { TechnologySection } from './components/sections/TechnologySection';
 import { ToothCanvas } from './components/three/ToothCanvas';
 import { LenisProvider, useLenis } from './hooks/useLenisGsap';
@@ -94,57 +97,21 @@ function AppShell() {
         <TechnologySection />
         <ProcessSection onStartBooking={() => scrollToSection('#book')} />
 
-        {/* Full-Width Pause Band: Results (Phase 4) */}
-        <section
-          id="results"
-          className="relative z-20 bg-[#F5F7FF] min-h-[75vh] py-24 px-6 lg:px-14 flex items-center border-y border-[var(--border-subtle)]"
-        >
-          <div className="max-w-[1440px] mx-auto w-full">
-            <p className="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--ink-muted)]">
-              FULL-WIDTH PAUSE BAND · TOOTH FADED OUT
-            </p>
-            <h2 className="mt-4 font-display text-4xl lg:text-5xl font-bold tracking-tight text-[var(--ink-primary)]">
-              Before &amp; After Smile Cases
-            </h2>
-            <p className="mt-3 max-w-xl text-base text-[var(--ink-secondary)]">
-              Unobstructed full-width interactive slider space for porcelain veneers, laser
-              whitening, and clear aligner transformations.
-            </p>
-          </div>
-        </section>
+        <ResultsSection
+          onBookTreatment={(treatmentName) => {
+            setSelectedTreatment(treatmentName);
+            scrollToSection('#book');
+          }}
+        />
 
-        <AlternatingSection
-          id="team"
-          toothSide="left"
-          indexLabel="05 / 06"
-          laneTag="SPECIALISTS"
-        >
-          <AlternatingPlaceholderCard
-            title="Specialists Roster"
-            toothSide="left"
-            surface="white"
-            description="Specialist MDS prosthodontists, cosmetic dentists, micro-endodontists, and orthodontists collaborating under one calm roof."
-          />
-        </AlternatingSection>
+        <TeamSection
+          onBookDoctor={(doctorName) => {
+            setSelectedDoctor(doctorName);
+            scrollToSection('#book');
+          }}
+        />
 
-        {/* Full-Width Dark Band: Patient Stories (Phase 4) */}
-        <section
-          id="stories"
-          className="relative z-20 bg-[#0C1222] text-white min-h-[75vh] py-24 px-6 lg:px-14 flex items-center"
-        >
-          <div className="max-w-[1440px] mx-auto w-full">
-            <p className="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--dark-accent)]">
-              DARK CONTRAST BAND · TOOTH FADED OUT
-            </p>
-            <h2 className="mt-4 font-display text-4xl lg:text-5xl font-bold tracking-tight text-white">
-              Patient Stories
-            </h2>
-            <p className="mt-3 max-w-xl text-base text-white/70">
-              Verified reflections from patients treated with guided implants, gentle root canal
-              therapy, veneers, and clear aligners.
-            </p>
-          </div>
-        </section>
+        <StoriesSection />
 
         <AlternatingSection
           id="plans-faq"
