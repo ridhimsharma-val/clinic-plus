@@ -1,5 +1,9 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { createToothScene } from '../../three/createToothScene';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { setToothStageTargets } from '../../three/toothState';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const DESKTOP_QUERY = '(min-width: 1024px)';
 
@@ -24,31 +28,87 @@ function getDesktopServerSnapshot(): boolean {
 }
 
 export function ToothCanvas() {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const glowRef = useRef<HTMLDivElement | null>(null);
   const isDesktop = useSyncExternalStore(
     subscribeDesktop,
     getDesktopSnapshot,
     getDesktopServerSnapshot,
   );
 
+  const glowRef = useRef<HTMLDivElement | null>(null);
+  const assemblyRef = useRef<HTMLDivElement | null>(null);
+  const crownBobRef = useRef<HTMLDivElement | null>(null);
+  const implantScrollRef = useRef<HTMLDivElement | null>(null);
+  const implantBobRef = useRef<HTMLDivElement | null>(null);
+  const shadowRef = useRef<HTMLDivElement | null>(null);
+
+  const [crownError, setCrownError] = useState(false);
+  const [implantError, setImplantError] = useState(false);
+
   useEffect(() => {
     if (!isDesktop) {
+      setToothStageTargets(null);
       return;
     }
 
-    const canvas = canvasRef.current;
-    if (!canvas) {
+    const assemblyEl = assemblyRef.current;
+    const glowEl = glowRef.current;
+    const implantEl = implantScrollRef.current;
+    const shadowEl = shadowRef.current;
+
+    if (!assemblyEl || !glowEl || !implantEl || !shadowEl) {
       return;
     }
 
-    const controller = createToothScene({
-      canvas,
-      glowElement: glowRef.current,
+    setToothStageTargets({
+      assemblyEl,
+      glowEl,
+      implantEl,
+      shadowEl,
     });
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let ctx: gsap.Context | null = null;
+
+    if (!prefersReducedMotion) {
+      ctx = gsap.context(() => {
+        if (crownBobRef.current) {
+          gsap.fromTo(
+            crownBobRef.current,
+            { y: -8 },
+            {
+              y: 8,
+              duration: 2.8,
+              ease: 'sine.inOut',
+              yoyo: true,
+              repeat: -1,
+            },
+          );
+        }
+
+        if (implantBobRef.current) {
+          gsap.fromTo(
+            implantBobRef.current,
+            { y: -6 },
+            {
+              y: 6,
+              duration: 2.8,
+              delay: 0.45,
+              ease: 'sine.inOut',
+              yoyo: true,
+              repeat: -1,
+            },
+          );
+        }
+      });
+    }
+
     return () => {
-      controller.dispose();
+      ctx?.revert();
+      setToothStageTargets(null);
     };
   }, [isDesktop]);
 
@@ -61,11 +121,60 @@ export function ToothCanvas() {
       aria-hidden="true"
       className="fixed inset-0 z-10 pointer-events-none hidden lg:block overflow-hidden"
     >
-      <div
-        ref={glowRef}
-        className="absolute left-0 top-0 w-[520px] h-[520px] rounded-full blur-3xl will-change-transform bg-[radial-gradient(circle,rgba(91,115,245,0.14)_0%,transparent_70%)]"
-      />
-      <canvas ref={canvasRef} className="block w-full h-full" />
+      <div className="relative w-full h-full flex items-center justify-center [perspective:1100px] [transform-style:preserve-3d]">
+        {/* Ambient Halo Layer */}
+        <div
+          ref={glowRef}
+          className="absolute w-[460px] h-[460px] rounded-full bg-[radial-gradient(circle,rgba(91,115,245,0.16)_0%,rgba(190,205,255,0.10)_42%,transparent_72%)] blur-2xl will-change-transform"
+        />
+
+        {/* Floating Tooth Assembly Wrapper */}
+        <div
+          ref={assemblyRef}
+          className="relative flex flex-col items-center [transform-style:preserve-3d] will-change-transform"
+        >
+          {/* Photorealistic Porcelain Crown */}
+          <div ref={crownBobRef} className="will-change-transform">
+            {!crownError && (
+              <img
+                src="/images/tooth-crown.png"
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                onLoad={() => ScrollTrigger.refresh()}
+                onError={() => setCrownError(true)}
+                className="w-[210px] xl:w-[245px] h-auto select-none object-contain drop-shadow-[0_24px_38px_rgba(32,48,96,0.18)]"
+              />
+            )}
+          </div>
+
+          {/* Coaxial Surgical Titanium Implant */}
+          <div
+            ref={implantScrollRef}
+            className="flex flex-col items-center will-change-transform -mt-1"
+          >
+            <div ref={implantBobRef} className="will-change-transform">
+              {!implantError && (
+                <img
+                  src="/images/tooth-implant.png"
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  onLoad={() => ScrollTrigger.refresh()}
+                  onError={() => setImplantError(true)}
+                  className="w-[92px] xl:w-[106px] h-auto mt-1 select-none object-contain drop-shadow-[0_20px_30px_rgba(24,36,72,0.16)]"
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Elliptical Contact Shadow */}
+          <div
+            ref={shadowRef}
+            className="w-[130px] h-[18px] mt-3 rounded-full bg-[radial-gradient(ellipse,rgba(43,59,107,0.16)_0%,transparent_72%)] blur-sm will-change-transform"
+          />
+        </div>
+      </div>
     </div>
   );
 }

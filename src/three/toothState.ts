@@ -1,35 +1,49 @@
-export interface ToothMotionState {
-  targetX: number; // normalized horizontal screen fraction: -1 (left) to +1 (right)
-  targetY: number; // vertical viewport offset: -1 to +1
-  scale: number; // uniform model scale (default 1.0)
-  rotX: number; // radians
-  rotY: number; // radians
-  rotZ: number; // radians (subtle 6–10 deg glide tilt)
-  implantOffset: number; // 0 = seated inside crown, 1 = dropped slightly below (hero exploded look), 2 = retracted & hidden
-  opacity: number; // 0 to 1 smooth fade for dark/full-width pause bands
-  glowOpacity: number; // syncs an ambient ice-periwinkle radial CSS glow behind the canvas
+export interface ToothStageTargets {
+  assemblyEl: HTMLDivElement;
+  glowEl: HTMLDivElement;
+  implantEl: HTMLDivElement;
+  shadowEl: HTMLDivElement;
 }
 
-export const HERO_TOOTH_STATE: Readonly<ToothMotionState> = {
-  targetX: 0,
-  targetY: 0.12,
+export interface ToothTransformPose {
+  x: string;
+  y: string;
+  scale: number;
+  rotateX: number;
+  rotateY: number;
+  rotateZ: number;
+  opacity: number;
+  glowOpacity: number;
+}
+
+export const HERO_TOOTH_POSE: Readonly<ToothTransformPose> = {
+  x: '0vw',
+  y: '-2vh',
   scale: 1.0,
-  rotX: 0.22,
-  rotY: -0.45,
-  rotZ: -0.05,
-  implantOffset: 0.72,
+  rotateX: 4,
+  rotateY: -6,
+  rotateZ: 0,
   opacity: 1,
   glowOpacity: 1,
 };
 
-/**
- * Shared mutable animation target updated by GSAP ScrollTrigger choreography.
- * Kept outside React state so 60fps scroll updates trigger zero React re-renders.
- */
-export const toothState: ToothMotionState = {
-  ...HERO_TOOTH_STATE,
-};
+let activeTargets: ToothStageTargets | null = null;
+const targetListeners = new Set<(targets: ToothStageTargets | null) => void>();
 
-export function resetToothState(): void {
-  Object.assign(toothState, HERO_TOOTH_STATE);
+export function setToothStageTargets(targets: ToothStageTargets | null): void {
+  activeTargets = targets;
+  targetListeners.forEach((listener) => listener(targets));
+}
+
+export function getToothStageTargets(): ToothStageTargets | null {
+  return activeTargets;
+}
+
+export function subscribeToothStageTargets(
+  listener: (targets: ToothStageTargets | null) => void,
+): () => void {
+  targetListeners.add(listener);
+  return () => {
+    targetListeners.delete(listener);
+  };
 }

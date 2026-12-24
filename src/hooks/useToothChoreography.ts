@@ -1,43 +1,34 @@
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { HERO_TOOTH_STATE, resetToothState, toothState } from '../three/toothState';
-import type { ToothMotionState } from '../three/toothState';
+import {
+  getToothStageTargets,
+  HERO_TOOTH_POSE,
+  subscribeToothStageTargets,
+} from '../three/toothState';
+import type { ToothStageTargets, ToothTransformPose } from '../three/toothState';
 
 gsap.registerPlugin(ScrollTrigger);
-
-type MotionPoseWithoutImplant = Omit<ToothMotionState, 'implantOffset'>;
 
 interface ChoreographyWaypoint {
   selector: string;
   start: string;
   end: string;
-  state: MotionPoseWithoutImplant;
+  pose: ToothTransformPose;
 }
-
-const HERO_POSE: MotionPoseWithoutImplant = {
-  targetX: HERO_TOOTH_STATE.targetX,
-  targetY: HERO_TOOTH_STATE.targetY,
-  scale: HERO_TOOTH_STATE.scale,
-  rotX: HERO_TOOTH_STATE.rotX,
-  rotY: HERO_TOOTH_STATE.rotY,
-  rotZ: HERO_TOOTH_STATE.rotZ,
-  opacity: HERO_TOOTH_STATE.opacity,
-  glowOpacity: HERO_TOOTH_STATE.glowOpacity,
-};
 
 const WAYPOINTS: ChoreographyWaypoint[] = [
   {
     selector: '#about',
     start: 'top 90%',
     end: 'top 38%',
-    state: {
-      targetX: -0.6,
-      targetY: 0.04,
-      scale: 0.88,
-      rotX: 0.1,
-      rotY: 0.55,
-      rotZ: 0.12,
+    pose: {
+      x: '-30vw',
+      y: '-2vh',
+      scale: 0.92,
+      rotateZ: 7,
+      rotateY: 14,
+      rotateX: 3,
       opacity: 1,
       glowOpacity: 0.92,
     },
@@ -46,13 +37,13 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     selector: '#services',
     start: 'top 88%',
     end: 'top 36%',
-    state: {
-      targetX: 0.6,
-      targetY: 0.02,
-      scale: 0.86,
-      rotX: 0.14,
-      rotY: -0.58,
-      rotZ: -0.13,
+    pose: {
+      x: '30vw',
+      y: '-2vh',
+      scale: 0.9,
+      rotateZ: -7,
+      rotateY: -14,
+      rotateX: 4,
       opacity: 1,
       glowOpacity: 0.92,
     },
@@ -61,13 +52,13 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     selector: '#technology',
     start: 'top 88%',
     end: 'top 36%',
-    state: {
-      targetX: -0.6,
-      targetY: 0.02,
-      scale: 0.9,
-      rotX: 0.22,
-      rotY: 0.72,
-      rotZ: 0.1,
+    pose: {
+      x: '-30vw',
+      y: '-2vh',
+      scale: 0.94,
+      rotateZ: 6,
+      rotateY: 12,
+      rotateX: 6,
       opacity: 1,
       glowOpacity: 1.0,
     },
@@ -76,127 +67,210 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     selector: '#process',
     start: 'top 88%',
     end: 'top 36%',
-    state: {
-      targetX: 0.6,
-      targetY: 0.02,
-      scale: 0.84,
-      rotX: 0.08,
-      rotY: 2.4,
-      rotZ: -0.11,
+    pose: {
+      x: '30vw',
+      y: '-2vh',
+      scale: 0.88,
+      rotateZ: -6,
+      rotateY: -12,
+      rotateX: 2,
       opacity: 1,
       glowOpacity: 0.9,
     },
   },
   {
-    // Fade smoothly to 0 BEFORE #results top reaches the crown
+    // Fade cleanly to 0 BEFORE crown touches the top border of #results
     selector: '#results',
     start: 'top 96%',
     end: 'top 70%',
-    state: {
-      targetX: 0,
-      targetY: 0.3,
-      scale: 0.52,
-      rotX: 0.08,
-      rotY: 3.1,
-      rotZ: 0,
+    pose: {
+      x: '0vw',
+      y: '-2vh',
+      scale: 0.68,
+      rotateZ: 0,
+      rotateY: 0,
+      rotateX: 0,
       opacity: 0,
       glowOpacity: 0,
     },
   },
   {
-    // Fade back in ONLY AFTER #results bottom clears the crown
+    // Fade back in ONLY AFTER clearing #results bottom border
     selector: '#team',
     start: 'top 34%',
     end: 'top 14%',
-    state: {
-      targetX: -0.6,
-      targetY: 0.02,
-      scale: 0.86,
-      rotX: 0.1,
-      rotY: 3.65,
-      rotZ: 0.1,
+    pose: {
+      x: '-30vw',
+      y: '-2vh',
+      scale: 0.9,
+      rotateZ: 6,
+      rotateY: 14,
+      rotateX: 3,
       opacity: 1,
       glowOpacity: 0.92,
     },
   },
   {
-    // Fade smoothly to 0 BEFORE #stories dark border touches the crown
+    // Fade cleanly to 0 BEFORE crown touches the top edge of #stories dark band
     selector: '#stories',
     start: 'top 96%',
     end: 'top 70%',
-    state: {
-      targetX: 0,
-      targetY: -0.18,
-      scale: 0.56,
-      rotX: 0.1,
-      rotY: 4.05,
-      rotZ: 0,
+    pose: {
+      x: '0vw',
+      y: '-2vh',
+      scale: 0.68,
+      rotateZ: 0,
+      rotateY: 0,
+      rotateX: 0,
       opacity: 0,
       glowOpacity: 0,
     },
   },
   {
-    // Fade back in ONLY AFTER #stories bottom clears the crown
+    // Fade back in ONLY AFTER clearing #stories bottom edge
     selector: '#plans-faq',
     start: 'top 34%',
     end: 'top 14%',
-    state: {
-      targetX: 0.6,
-      targetY: 0.02,
-      scale: 0.86,
-      rotX: 0.1,
-      rotY: 4.55,
-      rotZ: -0.1,
+    pose: {
+      x: '30vw',
+      y: '-2vh',
+      scale: 0.9,
+      rotateZ: -6,
+      rotateY: -14,
+      rotateX: 3,
       opacity: 1,
       glowOpacity: 0.92,
     },
   },
   {
-    // Fade out BEFORE #book reaches the crown
+    // Fade smoothly out before entering #book
     selector: '#book',
     start: 'top 96%',
     end: 'top 70%',
-    state: {
-      targetX: 0,
-      targetY: -0.22,
-      scale: 0.56,
-      rotX: 0.1,
-      rotY: 5.2,
-      rotZ: 0,
+    pose: {
+      x: '0vw',
+      y: '-2vh',
+      scale: 0.7,
+      rotateZ: 0,
+      rotateY: 0,
+      rotateX: 0,
       opacity: 0,
       glowOpacity: 0,
     },
   },
 ];
 
+function applyHeroRestPose(targets: ToothStageTargets): void {
+  const { assemblyEl, glowEl, implantEl, shadowEl } = targets;
+
+  gsap.set(assemblyEl, {
+    x: HERO_TOOTH_POSE.x,
+    y: HERO_TOOTH_POSE.y,
+    scale: HERO_TOOTH_POSE.scale,
+    rotateX: HERO_TOOTH_POSE.rotateX,
+    rotateY: HERO_TOOTH_POSE.rotateY,
+    rotateZ: HERO_TOOTH_POSE.rotateZ,
+    opacity: HERO_TOOTH_POSE.opacity,
+    force3D: true,
+  });
+
+  gsap.set(glowEl, {
+    x: HERO_TOOTH_POSE.x,
+    y: HERO_TOOTH_POSE.y,
+    opacity: HERO_TOOTH_POSE.glowOpacity,
+    force3D: true,
+  });
+
+  gsap.set(implantEl, {
+    y: '0vh',
+    scale: 1,
+    opacity: 1,
+    force3D: true,
+  });
+
+  gsap.set(shadowEl, {
+    opacity: 1,
+    force3D: true,
+  });
+}
+
 export function useToothChoreography(): void {
+  const targets = useSyncExternalStore(
+    subscribeToothStageTargets,
+    getToothStageTargets,
+    () => null,
+  );
+
   useEffect(() => {
+    if (!targets) {
+      return;
+    }
+
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    resetToothState();
-
-    if (prefersReducedMotion) {
-      return;
-    }
-
     let isCleanedUp = false;
-
     const mm = gsap.matchMedia();
+
     const ctx = gsap.context(() => {
       mm.add('(min-width: 1024px)', () => {
-        resetToothState();
+        applyHeroRestPose(targets);
 
-        // Accelerated implant detach right as user scrolls past Hero
         const heroEl = document.querySelector('#hero');
+
+        if (prefersReducedMotion) {
+          if (heroEl) {
+            gsap.fromTo(
+              [targets.assemblyEl, targets.glowEl],
+              { opacity: 1 },
+              {
+                opacity: 0,
+                ease: 'none',
+                immediateRender: false,
+                scrollTrigger: {
+                  trigger: heroEl,
+                  start: 'top top',
+                  end: 'bottom 70%',
+                  scrub: 0.4,
+                  invalidateOnRefresh: true,
+                  onLeaveBack: () => applyHeroRestPose(targets),
+                },
+              },
+            );
+          }
+          return;
+        }
+
+        // Fast implant + contact shadow exit leaving #hero
         if (heroEl) {
           gsap.fromTo(
-            toothState,
-            { implantOffset: HERO_TOOTH_STATE.implantOffset },
+            targets.implantEl,
+            { y: '0vh', scale: 1, opacity: 1 },
             {
-              implantOffset: 2.0,
+              y: '14vh',
+              scale: 0.86,
+              opacity: 0,
+              ease: 'none',
+              immediateRender: false,
+              force3D: true,
+              scrollTrigger: {
+                trigger: heroEl,
+                start: 'top top',
+                end: 'bottom 72%',
+                scrub: 0.5,
+                invalidateOnRefresh: true,
+                onLeaveBack: () => applyHeroRestPose(targets),
+              },
+            },
+          );
+
+          gsap.fromTo(
+            targets.shadowEl,
+            { opacity: 1 },
+            {
+              opacity: 0,
               ease: 'none',
               immediateRender: false,
               scrollTrigger: {
@@ -205,15 +279,12 @@ export function useToothChoreography(): void {
                 end: 'bottom 72%',
                 scrub: 0.5,
                 invalidateOnRefresh: true,
-                onLeaveBack: () => {
-                  resetToothState();
-                },
               },
             },
           );
         }
 
-        let previousState: MotionPoseWithoutImplant = { ...HERO_POSE };
+        let prevPose: ToothTransformPose = { ...HERO_TOOTH_POSE };
 
         WAYPOINTS.forEach((waypoint) => {
           const triggerEl = document.querySelector(waypoint.selector);
@@ -221,23 +292,66 @@ export function useToothChoreography(): void {
             return;
           }
 
-          const fromState = { ...previousState };
-          const toState = { ...waypoint.state };
+          const fromPose = { ...prevPose };
+          const toPose = { ...waypoint.pose };
 
-          gsap.fromTo(toothState, fromState, {
-            ...toState,
-            ease: 'none',
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: triggerEl,
-              start: waypoint.start,
-              end: waypoint.end,
-              scrub: 0.9,
-              invalidateOnRefresh: true,
+          gsap.fromTo(
+            targets.assemblyEl,
+            {
+              x: fromPose.x,
+              y: fromPose.y,
+              scale: fromPose.scale,
+              rotateX: fromPose.rotateX,
+              rotateY: fromPose.rotateY,
+              rotateZ: fromPose.rotateZ,
+              opacity: fromPose.opacity,
             },
-          });
+            {
+              x: toPose.x,
+              y: toPose.y,
+              scale: toPose.scale,
+              rotateX: toPose.rotateX,
+              rotateY: toPose.rotateY,
+              rotateZ: toPose.rotateZ,
+              opacity: toPose.opacity,
+              ease: 'none',
+              immediateRender: false,
+              force3D: true,
+              scrollTrigger: {
+                trigger: triggerEl,
+                start: waypoint.start,
+                end: waypoint.end,
+                scrub: 0.9,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
 
-          previousState = toState;
+          gsap.fromTo(
+            targets.glowEl,
+            {
+              x: fromPose.x,
+              y: fromPose.y,
+              opacity: fromPose.glowOpacity,
+            },
+            {
+              x: toPose.x,
+              y: toPose.y,
+              opacity: toPose.glowOpacity,
+              ease: 'none',
+              immediateRender: false,
+              force3D: true,
+              scrollTrigger: {
+                trigger: triggerEl,
+                start: waypoint.start,
+                end: waypoint.end,
+                scrub: 0.9,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+
+          prevPose = toPose;
         });
       });
     });
@@ -265,7 +379,6 @@ export function useToothChoreography(): void {
       window.removeEventListener('load', handleRefresh);
       ctx.revert();
       mm.revert();
-      resetToothState();
     };
-  }, []);
+  }, [targets]);
 }
