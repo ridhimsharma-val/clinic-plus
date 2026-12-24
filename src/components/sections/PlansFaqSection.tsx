@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { ArrowUpRight, CheckCircle2, Plus } from 'lucide-react';
-import { CLINIC_FAQS, PREVENTIVE_CARE_PLAN } from '../../data/clinic';
+import { CLINIC_FAQS, familyCarePlan, PREVENTIVE_CARE_PLAN } from '../../data/clinic';
 import { AlternatingSection } from '../layout/AlternatingSection';
 import { SectionLabel } from '../ui/SectionLabel';
 
@@ -8,8 +9,43 @@ export interface PlansFaqSectionProps {
   onEnquirePlan: (planName: string) => void;
 }
 
+type PlanTier = 'individual' | 'family';
+
 export function PlansFaqSection({ onEnquirePlan }: PlansFaqSectionProps) {
+  const [planTier, setPlanTier] = useState<PlanTier>('individual');
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const hasMountedPlanRef = useRef(false);
+  const planContentRef = useRef<HTMLDivElement | null>(null);
+
+  const activePlan = planTier === 'individual' ? PREVENTIVE_CARE_PLAN : familyCarePlan;
+
+  useEffect(() => {
+    if (!hasMountedPlanRef.current) {
+      hasMountedPlanRef.current = true;
+      return;
+    }
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || !planContentRef.current) {
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        planContentRef.current,
+        { opacity: 0, y: 6 },
+        { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' },
+      );
+    });
+
+    return () => {
+      ctx.revert();
+    };
+  }, [planTier]);
 
   return (
     <AlternatingSection
@@ -19,53 +55,90 @@ export function PlansFaqSection({ onEnquirePlan }: PlansFaqSectionProps) {
       laneTag="PLANS & FAQ"
     >
       <div className="bg-white border border-[var(--border-subtle)] shadow-[0_24px_60px_-30px_rgba(91,115,245,0.14)] rounded-[28px] p-7 sm:p-9 lg:p-12 space-y-10">
-        {/* Part A — Featured Annual Care Plan */}
+        {/* Part A — Featured Annual Care Plan with Individual / Family Toggle */}
         <div className="bg-gradient-to-br from-[#EDF1FF] to-[#E2E8FF] border border-[var(--accent)]/15 rounded-[22px] p-6 sm:p-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <SectionLabel className="bg-white/80">Annual Preventive Membership</SectionLabel>
-              <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-[var(--ink-primary)] mt-3">
-                Alba Smile Care Plan
-              </h2>
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <SectionLabel className="bg-white/80">Annual Preventive Membership</SectionLabel>
 
-            <div className="sm:text-right">
-              <div className="inline-flex items-baseline gap-1.5">
-                <span className="font-display text-4xl font-bold tabular-nums tracking-[-0.03em] text-[var(--ink-primary)]">
-                  {PREVENTIVE_CARE_PLAN.price}
-                </span>
-                <span className="text-sm text-[var(--ink-secondary)]">/ year</span>
-              </div>
-              <p className="text-xs font-medium text-[var(--accent-hover)] mt-0.5">
-                20% off restorative care
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6 pt-5 border-t border-[var(--accent)]/15">
-            {PREVENTIVE_CARE_PLAN.inclusions.map((benefit) => (
-              <div
-                key={benefit}
-                className="flex items-start gap-2.5 text-[13.5px] leading-[1.45] text-pretty text-[var(--ink-primary)]"
+            {/* Sliding Segmented Pill Toggle */}
+            <div
+              role="group"
+              aria-label="Care plan tier"
+              className="relative grid grid-cols-2 rounded-full bg-[#DCE3FF] p-1 w-full sm:w-[270px] border border-[var(--accent)]/15"
+            >
+              <span
+                aria-hidden="true"
+                className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-white shadow-sm transition-transform duration-250 ease-out ${
+                  planTier === 'family' ? 'translate-x-full' : 'translate-x-0'
+                }`}
+              />
+              <button
+                type="button"
+                aria-pressed={planTier === 'individual'}
+                onClick={() => setPlanTier('individual')}
+                className={`relative z-10 py-1.5 px-3 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
+                  planTier === 'individual'
+                    ? 'text-[var(--ink-primary)]'
+                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                }`}
               >
-                <CheckCircle2 className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
-                <span>{benefit}</span>
-              </div>
-            ))}
+                Individual
+              </button>
+              <button
+                type="button"
+                aria-pressed={planTier === 'family'}
+                onClick={() => setPlanTier('family')}
+                className={`relative z-10 py-1.5 px-3 text-xs font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap ${
+                  planTier === 'family'
+                    ? 'text-[var(--ink-primary)]'
+                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                }`}
+              >
+                Family (up to 4)
+              </button>
+            </div>
           </div>
 
-          <p className="mt-4 text-xs text-[var(--ink-secondary)] tabular-nums">
-            {PREVENTIVE_CARE_PLAN.familyAddOn.label}:{' '}
-            <strong className="font-semibold text-[var(--ink-primary)]">
-              {PREVENTIVE_CARE_PLAN.familyAddOn.price}
-            </strong>{' '}
-            — {PREVENTIVE_CARE_PLAN.familyAddOn.detail}
-          </p>
+          <div ref={planContentRef}>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mt-4">
+              <div>
+                <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
+                  {activePlan.name}
+                </h2>
+              </div>
+
+              <div className="sm:text-right">
+                <div className="inline-flex items-baseline gap-1.5">
+                  <span className="font-display text-4xl font-bold tabular-nums tracking-[-0.03em] text-[var(--ink-primary)]">
+                    {activePlan.price}
+                  </span>
+                  <span className="text-sm text-[var(--ink-secondary)]">
+                    / year{planTier === 'family' ? ' · up to 4' : ''}
+                  </span>
+                </div>
+                <p className="text-xs font-medium text-[var(--accent-hover)] mt-0.5">
+                  {activePlan.tagline}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6 pt-5 border-t border-[var(--accent)]/15">
+              {activePlan.inclusions.map((benefit) => (
+                <div
+                  key={benefit}
+                  className="flex items-start gap-2.5 text-[13.5px] leading-[1.45] text-pretty text-[var(--ink-primary)]"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+                  <span>{benefit}</span>
+                </div>
+              ))}
+            </div>
+          </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
             <button
               type="button"
-              onClick={() => onEnquirePlan('Alba Smile Care Plan')}
+              onClick={() => onEnquirePlan(activePlan.name)}
               className="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-full px-6 py-3 text-sm font-medium inline-flex items-center gap-2 transition-colors active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
             >
               <span>Enquire About Plan</span>
@@ -94,7 +167,12 @@ export function PlansFaqSection({ onEnquirePlan }: PlansFaqSectionProps) {
               const triggerId = `faq-trigger-${faq.id}`;
 
               return (
-                <div key={faq.id}>
+                <div
+                  key={faq.id}
+                  className={`transition-colors duration-250 ${
+                    isOpen ? 'bg-[var(--bg-ice)]/70 rounded-xl px-3 -mx-3' : ''
+                  }`}
+                >
                   <button
                     id={triggerId}
                     type="button"
@@ -124,7 +202,11 @@ export function PlansFaqSection({ onEnquirePlan }: PlansFaqSectionProps) {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <p className="text-[14.5px] leading-[1.65] text-[var(--ink-secondary)] pb-5 pr-8">
+                      <p
+                        className={`text-[14.5px] leading-[1.65] text-[var(--ink-secondary)] pb-5 pr-8 transition-all duration-300 delay-75 ${
+                          isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1.5'
+                        }`}
+                      >
                         {faq.answer}
                       </p>
                     </div>

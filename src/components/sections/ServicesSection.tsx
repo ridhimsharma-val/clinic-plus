@@ -57,12 +57,12 @@ export function ServicesSection({ onBookTreatment }: ServicesSectionProps) {
                 key={service.id}
                 type="button"
                 onClick={() => setActiveService(service)}
-                className="group bg-[#F8F9FF] hover:bg-white border border-[var(--border-subtle)] hover:border-[var(--accent)]/40 rounded-[20px] p-5 text-left transition-all duration-200 flex flex-col justify-between min-h-[172px] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
+                className="group bg-[#F8F9FF] hover:bg-white border border-[var(--border-subtle)] hover:border-[var(--accent)]/40 hover:-translate-y-[3px] hover:shadow-[0_14px_30px_-14px_rgba(91,115,245,0.22)] rounded-[20px] p-5 text-left transition-all duration-200 flex flex-col justify-between min-h-[172px] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
                     <div className="inline-flex items-center gap-2.5">
-                      <span className="w-8 h-8 rounded-xl bg-white border border-[var(--border-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                      <span className="w-8 h-8 rounded-xl bg-white border border-[var(--border-subtle)] text-[var(--accent)] group-hover:bg-[var(--accent)] group-hover:text-white group-hover:border-[var(--accent)] transition-colors duration-200 flex items-center justify-center shrink-0">
                         <Icon className="w-4 h-4" />
                       </span>
                       <span className="font-mono-tech text-[11px] font-medium text-[var(--accent)] tabular-nums">

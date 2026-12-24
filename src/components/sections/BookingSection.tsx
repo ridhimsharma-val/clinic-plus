@@ -28,8 +28,15 @@ type TimeSlot = (typeof TIME_SLOTS)[number]['value'];
 const TREATMENT_OPTIONS = [
   'General Checkup / Consultation',
   ...DENTAL_SERVICES.map((service) => service.title),
-  'Alba Smile Care Plan',
+  'Alba Smile Care Plan — Individual',
+  'Alba Smile Care Plan — Family',
 ];
+
+function normalizeTreatmentOption(value: string): string {
+  if (!value) return 'General Checkup / Consultation';
+  if (value === 'Alba Smile Care Plan') return 'Alba Smile Care Plan — Individual';
+  return value;
+}
 
 const SPECIALIST_OPTIONS = [
   'First Available Specialist',
@@ -76,9 +83,7 @@ export function BookingSection({
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [treatment, setTreatment] = useState(
-    selectedTreatment || 'General Checkup / Consultation',
-  );
+  const [treatment, setTreatment] = useState(normalizeTreatmentOption(selectedTreatment));
   const [doctor, setDoctor] = useState(selectedDoctor || 'First Available Specialist');
   const [preferredDate, setPreferredDate] = useState('');
   const [timeSlot, setTimeSlot] = useState<TimeSlot>('Morning 9–12');
@@ -90,7 +95,7 @@ export function BookingSection({
   if (selectedTreatment !== prevTreatmentProp) {
     setPrevTreatmentProp(selectedTreatment);
     if (selectedTreatment) {
-      setTreatment(selectedTreatment);
+      setTreatment(normalizeTreatmentOption(selectedTreatment));
       setSubmitted(null);
     }
   }

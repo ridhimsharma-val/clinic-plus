@@ -35,9 +35,13 @@ export interface TechnologyHighlight {
   index: string;
   id: string;
   title: string;
+  tagline: string;
   specLabel: string;
   summary: string;
+  description: string;
   patientBenefit: string;
+  specChips: string[];
+  image?: string;
 }
 
 export interface JourneyStep {
@@ -46,6 +50,7 @@ export interface JourneyStep {
   title: string;
   duration: string;
   description: string;
+  expectNote: string;
 }
 
 export interface SmileCase {
@@ -277,43 +282,67 @@ export const DENTAL_SERVICES: DentalService[] = [
 export const TECHNOLOGY_HIGHLIGHTS: TechnologyHighlight[] = [
   {
     index: '01',
-    id: 'intraoral-scanning',
-    title: '3D Intraoral Scanning',
-    specLabel: '20 MICRON PRECISION',
-    summary:
-      'High-speed optical cameras capture 3,000 frames per second to build a full-colour 3D model of your teeth and gums in under three minutes.',
-    patientBenefit:
-      'Zero gag-inducing impression trays, instant chairside visualisation, and exact-fit aligners or crowns.',
-  },
-  {
-    index: '02',
     id: 'cad-cam-milling',
     title: '5-Axis CAD/CAM Milling',
+    tagline: 'Single-visit monolithic ceramic crowns',
     specLabel: 'MONOLITHIC CERAMIC',
     summary:
       'Digital restorations are sculpted from solid medical-grade ceramic and zirconia blocks on computer-guided 5-axis mills.',
+    description:
+      'Custom ceramic crowns, inlays, and veneers are sculpted directly from your 3D optical scan out of monolithic porcelain blocks—achieving micron-tight margins in one streamlined visit.',
     patientBenefit:
       'Micron-tight margins that resist bacterial leakage and deliver lifelike translucency in fewer visits.',
+    specChips: ['±25 µm Fit', 'Zero Putty', 'Single-Day Ready'],
+    image:
+      'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    index: '02',
+    id: 'intraoral-scanning',
+    title: '3D Intraoral Scanning',
+    tagline: 'Optical 3D smile mapping in under 3 minutes',
+    specLabel: '20 MICRON PRECISION',
+    summary:
+      'High-speed optical cameras capture 3,000 frames per second to build a full-colour 3D model of your teeth and gums in under three minutes.',
+    description:
+      'A sleek radiation-free optical wand captures 3,000 frames per second to render a full-colour 3D digital twin of your teeth and bite on screen—zero gag-inducing putty trays.',
+    patientBenefit:
+      'Zero gag-inducing impression trays, instant chairside visualisation, and exact-fit aligners or crowns.',
+    specChips: ['3,000 FPS Optics', '20 µm Detail', 'Instant 3D View'],
+    image:
+      'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=900&q=80',
   },
   {
     index: '03',
     id: 'painless-anaesthesia',
     title: 'Guided Painless Anaesthesia',
+    tagline: 'Microprocessor-regulated comfort delivery',
     specLabel: 'MICRO-FLOW CONTROL',
     summary:
       'Microprocessor-regulated delivery warms and meters anaesthetic drop by drop below the pain pressure threshold.',
+    description:
+      'Computer-metered micro-flow delivery gently warms and administers buffered anaesthetic drop by drop below tissue pressure thresholds, removing the sudden sting.',
     patientBenefit:
       'No sudden sting or prolonged facial heaviness — ideal for needle-anxious adults and teens.',
+    specChips: ['Micro-Flow Pace', 'Warmed Buffer', 'Gentle Numbing'],
+    image:
+      'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=80',
   },
   {
     index: '04',
     id: 'class-b-sterilisation',
     title: 'Class-B Sterilisation',
+    tagline: 'Hospital-grade 7-step sterile protocol',
     specLabel: '7-CYCLE AUTOCLAVE',
     summary:
       'Every instrument passes through ultrasonic enzymatic washing, individual vacuum pouching, and European Class-B vacuum autoclaving.',
+    description:
+      'Every dental handpiece and instrument undergoes ultrasonic enzymatic cleaning, individual indicator pouching, and 134°C European Class-B vacuum autoclaving—unsealed in front of you.',
     patientBenefit:
       'Hospital-grade infection control with sealed sterile packs opened right in front of you at every visit.',
+    specChips: ['134°C Autoclave', '7-Step Cycle', 'Sealed Chairside'],
+    image:
+      'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=900&q=80',
   },
 ];
 
@@ -325,6 +354,7 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     duration: '2 min online',
     description:
       'Choose a morning, evening, or Sunday slot online or by phone with transparent upfront consultation fees.',
+    expectNote: 'No referral needed; bring any past X-rays if handy.',
   },
   {
     step: '02',
@@ -333,6 +363,7 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     duration: '30 min',
     description:
       'Meet your specialist for a calm conversation, radiation-safe diagnostics, and a 3D tour of your teeth on screen.',
+    expectNote: 'Pain-free optical scan takes ~5 minutes with zero messy putty.',
   },
   {
     step: '03',
@@ -341,6 +372,7 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     duration: 'Same day',
     description:
       'Receive a written treatment roadmap with clear timeline options, exact INR pricing, and zero-cost EMI choices.',
+    expectNote: 'You receive an itemised written ₹ quote before deciding.',
   },
   {
     step: '04',
@@ -349,6 +381,7 @@ export const JOURNEY_STEPS: JourneyStep[] = [
     duration: 'Every 6 months',
     description:
       'Leave with comfortable follow-up support, digital records, and proactive preventive reminders to protect your results.',
+    expectNote: 'Check-in message within 24 hours and automated 6-month recall.',
   },
 ];
 
@@ -493,11 +526,10 @@ export const PATIENT_REVIEWS: PatientReview[] = [
 ];
 
 export const PREVENTIVE_CARE_PLAN: PreventiveCarePlan = {
-  name: 'Annual Preventive Care Plan',
+  name: 'Alba Smile Care Plan — Individual',
   price: '₹999',
   billingCycle: 'per year',
-  tagline:
-    'Designed to catch tiny enamel changes early and keep routine visits effortless and predictable.',
+  tagline: '20% off restorative care',
   inclusions: [
     '2 checkups & consultations yearly',
     '2 ultrasonic & Airflow cleanings',
@@ -508,6 +540,24 @@ export const PREVENTIVE_CARE_PLAN: PreventiveCarePlan = {
     label: 'Family Add-On Option',
     price: '+₹749 / member / year',
     detail: 'Extend identical preventive benefits and 20% restorative savings to spouses, parents, or children.',
+  },
+};
+
+export const familyCarePlan: PreventiveCarePlan = {
+  name: 'Alba Smile Care Plan — Family',
+  price: '₹2,499',
+  billingCycle: 'per year (up to 4 members)',
+  tagline: '20% off restorative care for all 4 members',
+  inclusions: [
+    '8 checkups & consultations yearly',
+    '8 ultrasonic & Airflow cleanings',
+    'Shared digital X-rays when needed',
+    'Priority back-to-back family slots',
+  ],
+  familyAddOn: {
+    label: 'Covers up to 4 family members',
+    price: '₹2,499 / year flat',
+    detail: 'All four enrolled family members share preventive care and 20% restorative savings.',
   },
 };
 
