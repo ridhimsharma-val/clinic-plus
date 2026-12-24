@@ -82,7 +82,7 @@ export function AlternatingSection({
     <section
       ref={sectionRef}
       id={id}
-      className={`relative z-0 min-h-[86vh] py-20 lg:py-28 flex items-center px-6 lg:px-14 max-w-[1440px] mx-auto w-full ${className}`}
+      className={`relative min-h-[86vh] py-20 lg:py-28 flex items-center px-6 lg:px-14 max-w-[1440px] mx-auto w-full ${className}`}
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center w-full">
         {/* Tooth Lane (open air on desktop with bottom-anchored mono label; compact divider pill on mobile) */}

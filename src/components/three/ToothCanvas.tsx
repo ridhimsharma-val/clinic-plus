@@ -119,7 +119,7 @@ export function ToothCanvas() {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-10 pointer-events-none hidden lg:block overflow-hidden"
+      className="fixed inset-0 z-[1] pointer-events-none hidden lg:block overflow-hidden"
     >
       <div className="relative w-full h-full flex items-center justify-center [perspective:1100px] [transform-style:preserve-3d]">
         {/* Ambient Halo Layer */}
@@ -143,7 +143,7 @@ export function ToothCanvas() {
                 draggable={false}
                 onLoad={() => ScrollTrigger.refresh()}
                 onError={() => setCrownError(true)}
-                className="w-[210px] xl:w-[245px] h-auto select-none object-contain drop-shadow-[0_24px_38px_rgba(32,48,96,0.18)]"
+                className="w-[210px] xl:w-[245px] h-auto select-none object-contain brightness-[1.03] saturate-[0.70] contrast-[1.03] hue-rotate-[6deg] drop-shadow-[0_24px_38px_rgba(32,48,96,0.18)]"
               />
             )}
           </div>
@@ -151,7 +151,7 @@ export function ToothCanvas() {
           {/* Coaxial Surgical Titanium Implant */}
           <div
             ref={implantScrollRef}
-            className="flex flex-col items-center will-change-transform -mt-1"
+            className="flex flex-col items-center will-change-transform -mt-2"
           >
             <div ref={implantBobRef} className="will-change-transform">
               {!implantError && (
@@ -162,7 +162,7 @@ export function ToothCanvas() {
                   draggable={false}
                   onLoad={() => ScrollTrigger.refresh()}
                   onError={() => setImplantError(true)}
-                  className="w-[92px] xl:w-[106px] h-auto mt-1 select-none object-contain drop-shadow-[0_20px_30px_rgba(24,36,72,0.16)]"
+                  className="w-[104px] xl:w-[118px] h-auto select-none object-contain drop-shadow-[0_20px_30px_rgba(24,36,72,0.16)]"
                 />
               )}
             </div>

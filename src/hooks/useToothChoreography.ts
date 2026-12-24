@@ -23,7 +23,7 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     start: 'top 90%',
     end: 'top 38%',
     pose: {
-      x: '-30vw',
+      x: '-31vw',
       y: '-2vh',
       scale: 0.92,
       rotateZ: 7,
@@ -38,7 +38,7 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     start: 'top 88%',
     end: 'top 36%',
     pose: {
-      x: '30vw',
+      x: '31vw',
       y: '-2vh',
       scale: 0.9,
       rotateZ: -7,
@@ -53,7 +53,7 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     start: 'top 88%',
     end: 'top 36%',
     pose: {
-      x: '-30vw',
+      x: '-31vw',
       y: '-2vh',
       scale: 0.94,
       rotateZ: 6,
@@ -68,7 +68,7 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     start: 'top 88%',
     end: 'top 36%',
     pose: {
-      x: '30vw',
+      x: '31vw',
       y: '-2vh',
       scale: 0.88,
       rotateZ: -6,
@@ -100,7 +100,7 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     start: 'top 34%',
     end: 'top 14%',
     pose: {
-      x: '-30vw',
+      x: '-31vw',
       y: '-2vh',
       scale: 0.9,
       rotateZ: 6,
@@ -132,7 +132,7 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     start: 'top 34%',
     end: 'top 14%',
     pose: {
-      x: '30vw',
+      x: '31vw',
       y: '-2vh',
       scale: 0.9,
       rotateZ: -6,
@@ -321,7 +321,7 @@ export function useToothChoreography(): void {
                 trigger: triggerEl,
                 start: waypoint.start,
                 end: waypoint.end,
-                scrub: 0.9,
+                scrub: 0.5,
                 invalidateOnRefresh: true,
               },
             },
@@ -345,7 +345,7 @@ export function useToothChoreography(): void {
                 trigger: triggerEl,
                 start: waypoint.start,
                 end: waypoint.end,
-                scrub: 0.9,
+                scrub: 0.5,
                 invalidateOnRefresh: true,
               },
             },

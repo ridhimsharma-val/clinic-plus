@@ -499,10 +499,10 @@ export const PREVENTIVE_CARE_PLAN: PreventiveCarePlan = {
   tagline:
     'Designed to catch tiny enamel changes early and keep routine visits effortless and predictable.',
   inclusions: [
-    '2 comprehensive specialist checkups per year',
-    '2 ultrasonic & Airflow hygiene cleanings per year',
-    'Digital intraoral & bitewing X-rays included when clinically needed',
-    '20% member savings on fillings, root canals, crowns, and whitening',
+    '2 checkups & consultations yearly',
+    '2 ultrasonic & Airflow cleanings',
+    'Digital X-rays included when needed',
+    '20% off fillings, crowns & whitening',
   ],
   familyAddOn: {
     label: 'Family Add-On Option',

@@ -18,8 +18,12 @@ export interface BookingSectionProps {
   onClearPreselect?: () => void;
 }
 
-const TIME_SLOTS = ['Morning 9–12', 'Afternoon 12–4', 'Evening 4–8'] as const;
-type TimeSlot = (typeof TIME_SLOTS)[number];
+const TIME_SLOTS = [
+  { label: 'Morning', range: '9–12', value: 'Morning 9–12' },
+  { label: 'Afternoon', range: '12–4', value: 'Afternoon 12–4' },
+  { label: 'Evening', range: '4–8', value: 'Evening 4–8' },
+] as const;
+type TimeSlot = (typeof TIME_SLOTS)[number]['value'];
 
 const TREATMENT_OPTIONS = [
   'General Checkup / Consultation',
@@ -153,7 +157,7 @@ export function BookingSection({
   return (
     <section
       id="book"
-      className="relative z-20 bg-[var(--bg-ice)] border-t border-[var(--border-subtle)] py-20 sm:py-24 lg:py-28 px-6 lg:px-14"
+      className="relative z-20 bg-[var(--bg-ice)] border-t border-[var(--border-subtle)] pt-20 sm:pt-24 lg:pt-28 pb-16 lg:pb-20 px-6 lg:px-14"
     >
       <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
         {/* Left — Clinic Info & Emergency Card */}
@@ -490,20 +494,29 @@ export function BookingSection({
                     </span>
                     <div className="grid grid-cols-3 gap-2">
                       {TIME_SLOTS.map((slot) => {
-                        const isSelected = timeSlot === slot;
+                        const isSelected = timeSlot === slot.value;
                         return (
                           <button
-                            key={slot}
+                            key={slot.value}
                             type="button"
                             aria-pressed={isSelected}
-                            onClick={() => setTimeSlot(slot)}
-                            className={`rounded-xl px-2 py-2.5 text-[11.5px] font-medium tabular-nums transition-colors cursor-pointer border ${
+                            onClick={() => setTimeSlot(slot.value)}
+                            className={`rounded-xl py-2.5 px-2 text-center flex flex-col items-center justify-center whitespace-nowrap transition-colors cursor-pointer border ${
                               isSelected
                                 ? 'bg-[var(--accent)] border-[var(--accent)] text-white'
                                 : 'bg-[#FAFBFD] border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:border-[var(--accent)]/40 hover:text-[var(--ink-primary)]'
                             }`}
                           >
-                            {slot}
+                            <span className="text-[12px] font-semibold leading-tight">
+                              {slot.label}
+                            </span>
+                            <span
+                              className={`text-[11px] tabular-nums leading-tight mt-0.5 ${
+                                isSelected ? 'text-white/85' : 'text-[var(--ink-muted)]'
+                              }`}
+                            >
+                              {slot.range}
+                            </span>
                           </button>
                         );
                       })}

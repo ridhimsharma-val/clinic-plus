@@ -7,7 +7,7 @@ export function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative z-0 min-h-screen flex flex-col justify-between pt-28 pb-10 px-6 lg:px-14 bg-[radial-gradient(ellipse_at_50%_54%,#EDF1FF_0%,#F7F9FF_40%,#FFFFFF_78%)]"
+      className="relative min-h-screen flex flex-col justify-between pt-28 pb-10 px-6 lg:px-14 bg-[radial-gradient(ellipse_at_50%_54%,#EDF1FF_0%,#F7F9FF_40%,#FFFFFF_78%)]"
     >
       <div className="max-w-[1440px] mx-auto w-full flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
         {/* Left Column */}
@@ -63,11 +63,11 @@ export function HeroSection() {
             <span>4,200+ smiles restored</span>
           </div>
 
-          <div className="flex flex-col items-end gap-16 w-full max-w-[290px]">
+          <div className="flex flex-col items-end gap-16 w-full max-w-[330px]">
             <div className="flex items-center gap-3.5 w-full justify-end">
               <div className="flex items-center shrink-0" aria-hidden="true">
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-                <span className="w-14 xl:w-20 h-px bg-[var(--accent)]/35" />
+                <span className="w-20 xl:w-28 h-px bg-[var(--accent)]/35" />
               </div>
               <div className="text-right">
                 <p className="text-xs font-semibold text-[var(--ink-primary)]">
@@ -82,7 +82,7 @@ export function HeroSection() {
             <div className="flex items-center gap-3.5 w-full justify-end">
               <div className="flex items-center shrink-0" aria-hidden="true">
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-                <span className="w-14 xl:w-20 h-px bg-[var(--accent)]/35" />
+                <span className="w-20 xl:w-28 h-px bg-[var(--accent)]/35" />
               </div>
               <div className="text-right">
                 <p className="text-xs font-semibold text-[var(--ink-primary)]">

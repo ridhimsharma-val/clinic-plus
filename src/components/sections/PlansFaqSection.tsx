@@ -44,7 +44,10 @@ export function PlansFaqSection({ onEnquirePlan }: PlansFaqSectionProps) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6 pt-5 border-t border-[var(--accent)]/15">
             {PREVENTIVE_CARE_PLAN.inclusions.map((benefit) => (
-              <div key={benefit} className="flex items-start gap-2.5 text-sm text-[var(--ink-primary)]">
+              <div
+                key={benefit}
+                className="flex items-start gap-2.5 text-[13.5px] leading-[1.45] text-pretty text-[var(--ink-primary)]"
+              >
                 <CheckCircle2 className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
                 <span>{benefit}</span>
               </div>
