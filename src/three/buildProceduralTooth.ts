@@ -10,11 +10,6 @@ export interface ProceduralToothRig {
   screwMaterial: THREE.MeshStandardMaterial;
 }
 
-function smoothstep(edge0: number, edge1: number, x: number): number {
-  const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1);
-  return t * t * (3 - 2 * t);
-}
-
 /**
  * Structured squircle anatomical molar crown (p = 3.0) with a tapered ~0.45
  * circular seating collar, taut mid-body, and 4 smooth cusps dipping into a
@@ -42,20 +37,20 @@ function createSquircleCrownGeometry(): THREE.BufferGeometry {
       -1 / 3,
     );
 
-    // Smoothly blend from pure circle (1.0) at t -> 0 across the lower skirt (t < 0.30) into squircle body
-    const sqBlend = smoothstep(0.24, 0.48, t);
+    // Smoothly blend squircle factor (sq -> 1.0) so bottom skirt (t < 0.35) is a crisp machined circle
+    const sqBlend = THREE.MathUtils.smoothstep(t, 0.12, 0.42);
     const angularScale = THREE.MathUtils.lerp(1.0, sq, sqBlend);
 
-    // Width profile: ~0.45 circular collar at bottom (t < 0.30), taut ~0.70–0.74 mid-crown
+    // Width profile: ~0.45 circular collar at bottom (t < 0.35), taut ~0.70–0.74 mid-crown
     let radialScale: number;
-    if (t < 0.3) {
-      const collarT = smoothstep(0.02, 0.3, t);
-      radialScale = THREE.MathUtils.lerp(0.55, 0.56, collarT);
+    if (t < 0.35) {
+      const collarT = THREE.MathUtils.smoothstep(t, 0.04, 0.35);
+      radialScale = THREE.MathUtils.lerp(0.55, 0.57, collarT);
     } else if (t < 0.72) {
-      const midT = smoothstep(0.3, 0.72, t);
-      radialScale = THREE.MathUtils.lerp(0.56, 0.76, midT);
+      const midT = THREE.MathUtils.smoothstep(t, 0.35, 0.72);
+      radialScale = THREE.MathUtils.lerp(0.57, 0.76, midT);
     } else {
-      const topT = smoothstep(0.72, 0.98, t);
+      const topT = THREE.MathUtils.smoothstep(t, 0.72, 0.98);
       radialScale = THREE.MathUtils.lerp(0.76, 0.88, topT);
     }
 
@@ -65,15 +60,15 @@ function createSquircleCrownGeometry(): THREE.BufferGeometry {
     // Structured vertical proportion
     let outY = y * 0.86;
 
-    // Flat circular porcelain seating collar floor at bottom without pinching normals
-    if (t < 0.25) {
-      const floorT = smoothstep(0.25, 0.04, t);
-      outY = THREE.MathUtils.lerp(outY, -0.64, floorT * 0.48);
+    // Clean flat circular porcelain seating collar floor at bottom (t < 0.35) with zero wobble
+    if (t < 0.35) {
+      const floorT = 1 - THREE.MathUtils.smoothstep(t, 0.04, 0.28);
+      outY = THREE.MathUtils.lerp(outY, -0.64, floorT * 0.52);
     }
 
-    // 4 smooth diagonal cusps (t > 0.65) dipping into a gentle central fossa
+    // 4 smooth diagonal cusps strictly above mid-crown (t > 0.65), completely zero at lower collar
     if (t > 0.65) {
-      const upperT = smoothstep(0.65, 0.92, t);
+      const upperT = THREE.MathUtils.smoothstep(t, 0.65, 0.92);
       const cuspLobes = Math.pow(Math.abs(Math.sin(2 * theta)), 1.4);
       const cuspRadial = Math.exp(-Math.pow((rXZ - 0.55) / 0.29, 2));
       const cuspBump = 0.09 * cuspLobes * cuspRadial;
@@ -177,42 +172,42 @@ export function buildProceduralTooth(): ProceduralToothRig {
   root.name = 'proceduralToothV2';
 
   const enamelMaterial = new THREE.MeshPhysicalMaterial({
-    color: '#E3E9F6',
-    roughness: 0.14,
-    metalness: 0,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.05,
+    color: '#F3F6FD',
+    roughness: 0.16,
+    metalness: 0.0,
+    clearcoat: 0.92,
+    clearcoatRoughness: 0.07,
     ior: 1.56,
-    sheen: 0.42,
-    sheenRoughness: 0.3,
-    sheenColor: '#B6C7FF',
+    sheen: 0.38,
+    sheenRoughness: 0.35,
+    sheenColor: '#B8CAFF',
     transparent: true,
     opacity: 1,
   });
 
   const collarMaterial = new THREE.MeshStandardMaterial({
-    color: '#4E5A75',
-    metalness: 0.88,
-    roughness: 0.24,
-    envMapIntensity: 1.3,
+    color: '#7D8AA6',
+    metalness: 0.78,
+    roughness: 0.3,
+    envMapIntensity: 1.25,
     transparent: true,
     opacity: 1,
   });
 
   const abutmentMaterial = new THREE.MeshStandardMaterial({
-    color: '#AAB6CE',
-    metalness: 0.94,
-    roughness: 0.17,
-    envMapIntensity: 1.35,
+    color: '#D4DCEB',
+    metalness: 0.84,
+    roughness: 0.22,
+    envMapIntensity: 1.3,
     transparent: true,
     opacity: 1,
   });
 
   const screwMaterial = new THREE.MeshStandardMaterial({
-    color: '#8C98B3',
-    metalness: 0.95,
-    roughness: 0.19,
-    envMapIntensity: 1.4,
+    color: '#C2CCE0',
+    metalness: 0.86,
+    roughness: 0.24,
+    envMapIntensity: 1.3,
     transparent: true,
     opacity: 1,
   });
