@@ -125,7 +125,7 @@ export function ToothCanvas() {
         {/* Ambient Halo Layer */}
         <div
           ref={glowRef}
-          className="absolute w-[460px] h-[460px] rounded-full bg-[radial-gradient(circle,rgba(91,115,245,0.16)_0%,rgba(190,205,255,0.10)_42%,transparent_72%)] blur-2xl will-change-transform"
+          className="absolute w-[680px] h-[680px] rounded-full bg-[radial-gradient(circle,rgba(91,115,245,0.16)_0%,rgba(190,205,255,0.10)_42%,transparent_72%)] blur-2xl will-change-transform"
         />
 
         {/* Floating Tooth Assembly Wrapper */}
@@ -143,7 +143,7 @@ export function ToothCanvas() {
                 draggable={false}
                 onLoad={() => ScrollTrigger.refresh()}
                 onError={() => setCrownError(true)}
-                className="w-[210px] xl:w-[245px] h-auto select-none object-contain brightness-[1.03] saturate-[0.70] contrast-[1.03] hue-rotate-[6deg] drop-shadow-[0_24px_38px_rgba(32,48,96,0.18)]"
+                className="w-[min(315px,34vw,42vh)] xl:w-[min(368px,34vw,42vh)] h-auto select-none object-contain brightness-[1.03] saturate-[0.70] contrast-[1.03] hue-rotate-[6deg] drop-shadow-[0_32px_52px_rgba(32,48,96,0.18)]"
               />
             )}
           </div>
@@ -151,7 +151,7 @@ export function ToothCanvas() {
           {/* Coaxial Surgical Titanium Implant */}
           <div
             ref={implantScrollRef}
-            className="flex flex-col items-center will-change-transform -mt-2"
+            className="flex flex-col items-center will-change-transform -mt-3"
           >
             <div ref={implantBobRef} className="will-change-transform">
               {!implantError && (
@@ -162,7 +162,7 @@ export function ToothCanvas() {
                   draggable={false}
                   onLoad={() => ScrollTrigger.refresh()}
                   onError={() => setImplantError(true)}
-                  className="w-[104px] xl:w-[118px] h-auto select-none object-contain drop-shadow-[0_20px_30px_rgba(24,36,72,0.16)]"
+                  className="w-[min(156px,16.5vw,20vh)] xl:w-[min(177px,16.5vw,20vh)] h-auto select-none object-contain drop-shadow-[0_26px_40px_rgba(24,36,72,0.16)]"
                 />
               )}
             </div>
@@ -171,7 +171,7 @@ export function ToothCanvas() {
           {/* Elliptical Contact Shadow */}
           <div
             ref={shadowRef}
-            className="w-[130px] h-[18px] mt-3 rounded-full bg-[radial-gradient(ellipse,rgba(43,59,107,0.16)_0%,transparent_72%)] blur-sm will-change-transform"
+            className="w-[195px] h-[24px] mt-4 rounded-full bg-[radial-gradient(ellipse,rgba(43,59,107,0.16)_0%,transparent_72%)] blur-sm will-change-transform"
           />
         </div>
       </div>

@@ -18,7 +18,7 @@ export interface ToothTransformPose {
 
 export const HERO_TOOTH_POSE: Readonly<ToothTransformPose> = {
   x: '0vw',
-  y: '-2vh',
+  y: '-3vh',
   scale: 1.0,
   rotateX: 4,
   rotateY: -6,
