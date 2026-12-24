@@ -172,42 +172,43 @@ export function buildProceduralTooth(): ProceduralToothRig {
   root.name = 'proceduralToothV2';
 
   const enamelMaterial = new THREE.MeshPhysicalMaterial({
-    color: '#F3F6FD',
-    roughness: 0.16,
+    color: '#DDE4F2',
+    roughness: 0.14,
     metalness: 0.0,
-    clearcoat: 0.92,
-    clearcoatRoughness: 0.07,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
     ior: 1.56,
-    sheen: 0.38,
+    sheen: 0.35,
     sheenRoughness: 0.35,
-    sheenColor: '#B8CAFF',
+    sheenColor: '#9DB5FF',
+    envMapIntensity: 1.0,
     transparent: true,
     opacity: 1,
   });
 
   const collarMaterial = new THREE.MeshStandardMaterial({
-    color: '#7D8AA6',
-    metalness: 0.78,
-    roughness: 0.3,
-    envMapIntensity: 1.25,
+    color: '#3C465E',
+    metalness: 0.88,
+    roughness: 0.25,
+    envMapIntensity: 1.15,
     transparent: true,
     opacity: 1,
   });
 
   const abutmentMaterial = new THREE.MeshStandardMaterial({
-    color: '#D4DCEB',
-    metalness: 0.84,
-    roughness: 0.22,
-    envMapIntensity: 1.3,
+    color: '#9BA7C0',
+    metalness: 0.92,
+    roughness: 0.2,
+    envMapIntensity: 1.25,
     transparent: true,
     opacity: 1,
   });
 
   const screwMaterial = new THREE.MeshStandardMaterial({
-    color: '#C2CCE0',
-    metalness: 0.86,
-    roughness: 0.24,
-    envMapIntensity: 1.3,
+    color: '#7E8BA6',
+    metalness: 0.92,
+    roughness: 0.22,
+    envMapIntensity: 1.25,
     transparent: true,
     opacity: 1,
   });

@@ -49,86 +49,81 @@ function computeResponsiveLaneScale(viewportWidth: number): number {
 }
 
 /**
- * Bright white photography light tent baked via PMREMGenerator.
- * Wraps the horizon in white/ice-white softboxes so titanium threads stay bright
- * silver all around, with 2 narrow dark negative-fill flags carving crisp contrast.
+ * Balanced 50/50 zebra studio reflection box baked via PMREMGenerator.
+ * Mid cool-slate #6F7C96 walls pair with crisp white/periwinkle softboxes
+ * and wide negative-fill panels to carve sculptural contrast bands.
  */
-function buildBrightLightTentEnv(pmremGenerator: THREE.PMREMGenerator): THREE.WebGLRenderTarget {
+function buildZebraStudioEnv(pmremGenerator: THREE.PMREMGenerator): THREE.WebGLRenderTarget {
   const envScene = new THREE.Scene();
 
   const enclosure = new THREE.Mesh(
     new THREE.BoxGeometry(16, 16, 16),
     new THREE.MeshBasicMaterial({
-      color: '#DCE4F5',
+      color: '#6F7C96',
       side: THREE.BackSide,
     }),
   );
   envScene.add(enclosure);
 
-  // 1. Wide front-right pure white softbox
+  // 1. Front-right white key softbox
   const frontRightSoftbox = new THREE.Mesh(
-    new THREE.PlaneGeometry(10, 8),
+    new THREE.PlaneGeometry(4.8, 9),
     new THREE.MeshBasicMaterial({
-      color: new THREE.Color('#FFFFFF').multiplyScalar(1.25),
+      color: new THREE.Color('#FFFFFF').multiplyScalar(1.8),
       side: THREE.DoubleSide,
     }),
   );
-  frontRightSoftbox.position.set(4, 0.5, 7);
+  frontRightSoftbox.position.set(6, 1, 5.5);
   frontRightSoftbox.lookAt(0, 0, 0);
   envScene.add(frontRightSoftbox);
 
-  // 2. Wide front-left soft ice-white bounce card
-  const frontLeftBounce = new THREE.Mesh(
-    new THREE.PlaneGeometry(10, 8),
+  // 2. Thin overhead highlight ribbon across the 4 cusps
+  const overheadRibbon = new THREE.Mesh(
+    new THREE.PlaneGeometry(6, 2.5),
     new THREE.MeshBasicMaterial({
-      color: new THREE.Color('#F4F7FF').multiplyScalar(1.2),
+      color: new THREE.Color('#FFFFFF').multiplyScalar(1.9),
       side: THREE.DoubleSide,
     }),
   );
-  frontLeftBounce.position.set(-5, 0.5, 6);
-  frontLeftBounce.lookAt(0, 0, 0);
-  envScene.add(frontLeftBounce);
+  overheadRibbon.position.set(0, 7.5, 1.5);
+  overheadRibbon.lookAt(0, 0, 0);
+  envScene.add(overheadRibbon);
 
-  // 3. Back-left luminous periwinkle wrap strip
+  // 3. Back-left periwinkle rim strip
   const backLeftRim = new THREE.Mesh(
-    new THREE.PlaneGeometry(8, 10),
+    new THREE.PlaneGeometry(4.5, 9),
     new THREE.MeshBasicMaterial({
-      color: new THREE.Color('#B8C8FF').multiplyScalar(1.2),
+      color: new THREE.Color('#A5BBFF').multiplyScalar(1.5),
       side: THREE.DoubleSide,
     }),
   );
-  backLeftRim.position.set(-6, 1.5, -5);
+  backLeftRim.position.set(-6.5, 1.5, -4);
   backLeftRim.lookAt(0, 0, 0);
   envScene.add(backLeftRim);
 
-  // 4. Overhead white dome card
-  const overheadDome = new THREE.Mesh(
-    new THREE.PlaneGeometry(10, 10),
+  // 4. Wide left negative-fill panel for crisp dark reflection bands
+  const leftNegativeFill = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.5, 12),
     new THREE.MeshBasicMaterial({
-      color: new THREE.Color('#FFFFFF').multiplyScalar(1.3),
+      color: '#1D2538',
       side: THREE.DoubleSide,
     }),
   );
-  overheadDome.position.set(0, 7.5, 0);
-  overheadDome.lookAt(0, 0, 0);
-  envScene.add(overheadDome);
+  leftNegativeFill.position.set(-7, 0, 1.5);
+  leftNegativeFill.lookAt(0, 0, 0);
+  envScene.add(leftNegativeFill);
 
-  // 5. Two narrow vertical dark negative-fill reflection flags for crisp thread bands
-  const flagGeo = new THREE.PlaneGeometry(1.6, 12);
-  const flagMat = new THREE.MeshBasicMaterial({
-    color: '#263048',
-    side: THREE.DoubleSide,
-  });
-
-  const rightFlag = new THREE.Mesh(flagGeo, flagMat);
-  rightFlag.position.set(6.5, 0, -2.5);
-  rightFlag.lookAt(0, 0, 0);
-  envScene.add(rightFlag);
-
-  const leftFlag = new THREE.Mesh(flagGeo, flagMat);
-  leftFlag.position.set(-7.2, 0, 1.2);
-  leftFlag.lookAt(0, 0, 0);
-  envScene.add(leftFlag);
+  // 5. Wide right-rear negative-fill panel
+  const rightRearNegativeFill = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.5, 12),
+    new THREE.MeshBasicMaterial({
+      color: '#222B40',
+      side: THREE.DoubleSide,
+    }),
+  );
+  rightRearNegativeFill.position.set(7, 0, -3.5);
+  rightRearNegativeFill.lookAt(0, 0, 0);
+  envScene.add(rightRearNegativeFill);
 
   const envRenderTarget = pmremGenerator.fromScene(envScene, 0.02);
   disposeObject3D(envScene);
@@ -188,30 +183,30 @@ export function createToothScene(options: ToothSceneOptions): ToothSceneControll
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 0.96;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
 
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
-  const envRenderTarget = buildBrightLightTentEnv(pmremGenerator);
+  const envRenderTarget = buildZebraStudioEnv(pmremGenerator);
   scene.environment = envRenderTarget.texture;
-  console.log('ALBA_TOOTH_V3_LIGHTBOX');
+  console.log('ALBA_TOOTH_V4_MIDPOINT');
 
-  const hemiLight = new THREE.HemisphereLight('#FFFFFF', '#B8C6E8', 0.92);
+  const hemiLight = new THREE.HemisphereLight('#EEF2FF', '#4E5D80', 0.48);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight('#FFFFFF', 1.55);
-  keyLight.position.set(4, 6, 5);
+  const keyLight = new THREE.DirectionalLight('#FFFFFF', 2.0);
+  keyLight.position.set(4.5, 6.5, 5);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight('#8FA8FF', 1.15);
-  rimLight.position.set(-5, 2.5, -3.5);
+  const rimLight = new THREE.DirectionalLight('#7F9BFF', 1.8);
+  rimLight.position.set(-5, 2.5, -4);
   scene.add(rimLight);
 
-  const frontFillLight = new THREE.DirectionalLight('#F5F8FF', 0.75);
-  frontFillLight.position.set(0, 0, 6);
+  const frontFillLight = new THREE.DirectionalLight('#EEF2FF', 0.18);
+  frontFillLight.position.set(0, -1, 6);
   scene.add(frontFillLight);
 
   let viewportWidth = Math.max(canvas.clientWidth || window.innerWidth, 1);
