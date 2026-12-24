@@ -17,7 +17,7 @@ export const HERO_TOOTH_STATE: Readonly<ToothMotionState> = {
   rotX: 0.22,
   rotY: -0.45,
   rotZ: -0.05,
-  implantOffset: 0.75,
+  implantOffset: 0.72,
   opacity: 1,
   glowOpacity: 1,
 };
