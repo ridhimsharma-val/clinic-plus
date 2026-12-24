@@ -25,7 +25,7 @@ function getDesktopServerSnapshot(): boolean {
 }
 
 export interface ToothCanvasProps {
-  /** Override the >=1024px desktop gate (useful for standalone preview/inspection). */
+  /** Override the >=1024px desktop gate and show the airy test stage backdrop. */
   forceVisible?: boolean;
 }
 
@@ -70,7 +70,9 @@ export function ToothCanvas({ forceVisible = false }: ToothCanvasProps) {
     <div
       aria-hidden="true"
       className={`fixed inset-0 z-10 pointer-events-none overflow-hidden ${
-        forceVisible ? 'block' : 'hidden lg:block'
+        forceVisible
+          ? 'block bg-[radial-gradient(ellipse_at_50%_55%,#E2E8FF_0%,#F2F5FF_38%,#FFFFFF_75%)]'
+          : 'hidden lg:block'
       }`}
     >
       <div
