@@ -75,7 +75,7 @@ export function ToothCanvas({ forceVisible = false }: ToothCanvasProps) {
     >
       <div
         ref={glowRef}
-        className="absolute left-0 top-0 w-[460px] h-[460px] rounded-full blur-3xl will-change-transform bg-[radial-gradient(circle,rgba(124,147,255,0.22)_0%,transparent_70%)]"
+        className="absolute left-0 top-0 w-[520px] h-[520px] rounded-full blur-3xl will-change-transform bg-[radial-gradient(circle,rgba(91,115,245,0.20)_0%,rgba(190,205,255,0.14)_45%,transparent_72%)]"
       />
       <canvas ref={canvasRef} className="block w-full h-full" />
     </div>
