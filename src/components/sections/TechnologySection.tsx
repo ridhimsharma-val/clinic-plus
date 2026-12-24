@@ -69,7 +69,7 @@ export function TechnologySection() {
       indexLabel="03 / 06"
       laneTag="TECHNOLOGY"
     >
-      <div className="bg-gradient-to-br from-[#F5F7FF] to-[#ECEFFE] border border-[var(--border-subtle)] rounded-[28px] p-7 sm:p-9 lg:p-12">
+      <div className="bg-gradient-to-br from-[#F5F7FF]/88 to-[#ECEFFE]/88 lg:from-[#F5F7FF] lg:to-[#ECEFFE] backdrop-blur-[2px] lg:backdrop-blur-none border border-[var(--border-subtle)] rounded-[28px] p-7 sm:p-9 lg:p-12">
         <SectionLabel>Modern Equipment</SectionLabel>
 
         <h2 className="font-display text-[clamp(1.8rem,3vw,2.5rem)] font-bold tracking-[-0.03em] leading-[1.1] text-[var(--ink-primary)] mt-4">

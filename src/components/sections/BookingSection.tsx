@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowUpRight,
   CheckCircle2,
   Clock,
+  ExternalLink,
   Mail,
   MapPin,
   Phone,
@@ -11,6 +12,61 @@ import {
 } from 'lucide-react';
 import { CLINIC_PROFILE, DENTAL_SERVICES, DENTAL_SPECIALISTS } from '../../data/clinic';
 import { SectionLabel } from '../ui/SectionLabel';
+
+interface ClinicOpenStatus {
+  isOpen: boolean;
+  label: string;
+}
+
+const WEEKDAY_MAP: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
+
+function getKolkataOpenStatus(now: Date = new Date()): ClinicOpenStatus {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(now);
+
+  const weekdayStr = parts.find((p) => p.type === 'weekday')?.value ?? 'Mon';
+  const hourStr = parts.find((p) => p.type === 'hour')?.value ?? '9';
+  const minuteStr = parts.find((p) => p.type === 'minute')?.value ?? '0';
+
+  const day = WEEKDAY_MAP[weekdayStr] ?? 1;
+  const hour = Number.parseInt(hourStr, 10) % 24;
+  const minute = Number.parseInt(minuteStr, 10);
+  const mins = hour * 60 + minute;
+
+  if (day === 0) {
+    if (mins >= 600 && mins < 840) {
+      return { isOpen: true, label: 'Open Now · Closes 2:00 PM' };
+    }
+    if (mins < 600) {
+      return { isOpen: false, label: 'Closed · Opens 10:00 AM Sun' };
+    }
+    return { isOpen: false, label: 'Closed · Opens 9:00 AM Mon' };
+  }
+
+  if (mins >= 540 && mins < 1200) {
+    return { isOpen: true, label: 'Open Now · Closes 8:00 PM' };
+  }
+  if (mins < 540) {
+    return { isOpen: false, label: 'Closed · Opens 9:00 AM Today' };
+  }
+  if (day === 6) {
+    return { isOpen: false, label: 'Closed · Opens 10:00 AM Sun' };
+  }
+  return { isOpen: false, label: 'Closed · Opens Tomorrow 9:00 AM' };
+}
 
 export interface BookingSectionProps {
   selectedTreatment: string;
@@ -90,6 +146,14 @@ export function BookingSection({
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState<SubmittedBooking | null>(null);
+  const [openStatus, setOpenStatus] = useState<ClinicOpenStatus>(() => getKolkataOpenStatus());
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setOpenStatus(getKolkataOpenStatus());
+    }, 60_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   // Sync incoming pre-selection props cleanly during render without useEffect cascading renders
   if (selectedTreatment !== prevTreatmentProp) {
@@ -215,9 +279,25 @@ export function BookingSection({
 
             <div className="flex items-start gap-3">
               <Clock className="w-4 h-4 text-[var(--accent)] shrink-0 mt-1" />
-              <div>
-                <p className="font-medium text-[var(--ink-primary)]">Clinic Hours</p>
-                <p className="text-[var(--ink-secondary)] tabular-nums mt-0.5">
+              <div className="flex-1">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <p className="font-medium text-[var(--ink-primary)]">Clinic Hours</p>
+                  <span
+                    data-ist-status
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[var(--border-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-primary)] tabular-nums"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                        openStatus.isOpen
+                          ? 'bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.2)] motion-safe:animate-pulse'
+                          : 'bg-slate-400'
+                      }`}
+                    />
+                    <span>{openStatus.label}</span>
+                  </span>
+                </div>
+                <p className="text-[var(--ink-secondary)] tabular-nums mt-1">
                   {CLINIC_PROFILE.hours[0].days}: {CLINIC_PROFILE.hours[0].hours} ·{' '}
                   {CLINIC_PROFILE.hours[1].days}: {CLINIC_PROFILE.hours[1].hours}
                 </p>
@@ -240,6 +320,64 @@ export function BookingSection({
               <Phone className="w-4 h-4 text-[var(--accent)]" />
               <span>{CLINIC_PROFILE.emergencyPhone}</span>
             </a>
+          </div>
+
+          {/* Minimal Stylized Periwinkle Neighborhood Map Card */}
+          <div className="bg-[#EEF2FF] border border-[var(--border-subtle)] rounded-[22px] p-4 overflow-hidden">
+            <div className="relative rounded-[16px] bg-gradient-to-br from-[#F7F9FF] to-[#E5EBFF] border border-[#5B73F5]/10 overflow-hidden">
+              <svg
+                viewBox="0 0 360 132"
+                fill="none"
+                aria-hidden="true"
+                className="w-full h-[126px] block"
+              >
+                <defs>
+                  <radialGradient id="mapPinHalo" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="rgba(91, 115, 245, 0.24)" />
+                    <stop offset="100%" stopColor="rgba(91, 115, 245, 0)" />
+                  </radialGradient>
+                </defs>
+                <rect x="28" y="20" width="76" height="40" rx="8" fill="#FFFFFF" fillOpacity="0.6" />
+                <rect x="122" y="18" width="96" height="42" rx="8" fill="#FFFFFF" fillOpacity="0.52" />
+                <rect x="238" y="24" width="92" height="36" rx="8" fill="#FFFFFF" fillOpacity="0.6" />
+                <rect x="40" y="76" width="84" height="38" rx="8" fill="#FFFFFF" fillOpacity="0.5" />
+                <rect x="228" y="76" width="96" height="38" rx="8" fill="#FFFFFF" fillOpacity="0.55" />
+
+                <path d="M0 68 H360" stroke="#CBD6FA" strokeWidth="7" />
+                <path d="M0 68 H360" stroke="#FFFFFF" strokeWidth="3.5" />
+                <path d="M114 0 V132" stroke="#CBD6FA" strokeWidth="6" />
+                <path d="M114 0 V132" stroke="#FFFFFF" strokeWidth="3" />
+                <path d="M228 0 V132" stroke="#D5DFFA" strokeWidth="4.5" />
+                <path d="M228 0 V132" stroke="#FFFFFF" strokeWidth="2.2" />
+
+                <circle cx="174" cy="68" r="28" fill="url(#mapPinHalo)" />
+              </svg>
+
+              <div className="pointer-events-none absolute left-[48%] top-[51%] -translate-x-1/2 -translate-y-1/2 flex items-center gap-2">
+                <span className="relative flex items-center justify-center w-4 h-4">
+                  <span className="absolute w-5 h-5 rounded-full bg-[var(--accent)]/35 motion-safe:animate-ping motion-reduce:hidden" />
+                  <span className="relative w-3 h-3 rounded-full bg-[var(--accent)] border-2 border-white shadow-sm" />
+                </span>
+                <span className="bg-white/95 backdrop-blur-xs border border-[var(--border-subtle)] rounded-full px-2.5 py-0.5 font-mono-tech text-[10px] font-medium text-[var(--ink-primary)] shadow-xs whitespace-nowrap">
+                  Alba Dental · Sector 4
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-1">
+              <p className="text-xs text-[var(--ink-secondary)]">{CLINIC_PROFILE.address}</p>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  `${CLINIC_PROFILE.name}, ${CLINIC_PROFILE.address}`,
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)] transition-colors shrink-0"
+              >
+                <span>Open in Google Maps</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
           </div>
         </div>
 

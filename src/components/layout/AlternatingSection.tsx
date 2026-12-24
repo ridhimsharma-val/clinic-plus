@@ -14,6 +14,57 @@ export interface AlternatingSectionProps {
   children: ReactNode;
 }
 
+const ODOMETER_DIGITS = ['9', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
+
+function OdometerCounter({
+  digits,
+  reducedMotion,
+}: {
+  digits: string;
+  reducedMotion: boolean;
+}) {
+  return (
+    <span aria-hidden="true" className="inline-flex items-center tabular-nums">
+      {digits.split('').map((char, idx) => {
+        const parsed = Number.parseInt(char, 10);
+        if (Number.isNaN(parsed)) {
+          return <span key={`${char}-${idx}`}>{char}</span>;
+        }
+        const targetPercent = -((parsed + 1) / ODOMETER_DIGITS.length) * 100;
+        const startPercent = parsed === 0 ? 0 : -(1 / ODOMETER_DIGITS.length) * 100;
+
+        return (
+          <span
+            key={`${idx}-${char}`}
+            className="inline-block overflow-hidden h-[1.25em] leading-[1.25em] align-bottom"
+          >
+            <span
+              data-odometer-track
+              data-start-percent={startPercent}
+              data-target-percent={targetPercent}
+              className="flex flex-col will-change-transform"
+              style={
+                reducedMotion
+                  ? { transform: `translateY(${targetPercent}%)` }
+                  : undefined
+              }
+            >
+              {ODOMETER_DIGITS.map((digitChar, rowIdx) => (
+                <span
+                  key={`${idx}-${rowIdx}`}
+                  className="h-[1.25em] leading-[1.25em] flex items-center justify-center"
+                >
+                  {digitChar}
+                </span>
+              ))}
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 export function AlternatingSection({
   id,
   toothSide,
@@ -25,17 +76,21 @@ export function AlternatingSection({
   const sectionRef = useRef<HTMLElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
 
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const labelMatch = indexLabel.match(/^(\d+)(.*)$/);
+  const numericPrefix = labelMatch ? labelMatch[1] : indexLabel;
+  const labelSuffix = labelMatch ? labelMatch[2] : '';
+
   useEffect(() => {
     const sectionEl = sectionRef.current;
     const panelEl = panelRef.current;
     if (!sectionEl || !panelEl) {
       return;
     }
-
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion) {
       return;
@@ -69,6 +124,30 @@ export function AlternatingSection({
         },
       );
 
+      // Rolling odometer digit drum for lane counter (01..06)
+      const odometerTracks = sectionEl.querySelectorAll<HTMLElement>('[data-odometer-track]');
+      if (odometerTracks.length > 0) {
+        gsap.fromTo(
+          odometerTracks,
+          {
+            yPercent: (_index: number, el: HTMLElement) =>
+              Number(el.dataset.startPercent ?? 0),
+          },
+          {
+            yPercent: (_index: number, el: HTMLElement) =>
+              Number(el.dataset.targetPercent ?? 0),
+            duration: 0.72,
+            stagger: 0.08,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: sectionEl,
+              start: 'top 82%',
+              once: true,
+            },
+          },
+        );
+      }
+
       // Gentle inside-card stagger (up to 5 top-level groups, play once so fast scroll never dims copy)
       const taggedTargets = panelEl.querySelectorAll<HTMLElement>('[data-stagger]');
       const cardChildren =
@@ -101,7 +180,7 @@ export function AlternatingSection({
     return () => {
       ctx.revert();
     };
-  }, [toothSide]);
+  }, [prefersReducedMotion, toothSide]);
 
   const laneOrderClass = toothSide === 'left' ? 'lg:order-1' : 'lg:order-2';
   const panelOrderClass = toothSide === 'left' ? 'lg:order-2' : 'lg:order-1';
@@ -119,13 +198,22 @@ export function AlternatingSection({
           className={`lg:col-span-4 self-stretch flex flex-col ${laneOrderClass}`}
         >
           <div className="hidden lg:flex flex-1 flex-col justify-end items-center text-center self-end w-full mt-auto pb-2 relative z-20">
-            <p className="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--ink-muted)] tabular-nums">
-              {indexLabel} · {laneTag}
+            <p
+              aria-label={`${indexLabel} · ${laneTag}`}
+              className="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--ink-muted)] tabular-nums inline-flex items-center"
+            >
+              <OdometerCounter digits={numericPrefix} reducedMotion={prefersReducedMotion} />
+              <span aria-hidden="true" className="whitespace-pre">
+                {labelSuffix} · {laneTag}
+              </span>
             </p>
           </div>
 
-          <div className="lg:hidden flex justify-center">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-ice)] border border-[var(--border-subtle)] px-3.5 py-1.5 font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--ink-muted)] tabular-nums">
+          <div className="lg:hidden relative z-20 flex justify-center">
+            <span
+              aria-label={`${indexLabel} · ${laneTag}`}
+              className="inline-flex items-center gap-2 rounded-full bg-white/85 backdrop-blur-sm border border-[var(--border-subtle)] px-3.5 py-1.5 font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--ink-muted)] tabular-nums"
+            >
               <svg
                 width="13"
                 height="13"
@@ -142,8 +230,11 @@ export function AlternatingSection({
                   strokeLinejoin="round"
                 />
               </svg>
-              <span>
-                {indexLabel} · {laneTag}
+              <span aria-hidden="true" className="inline-flex items-center">
+                <OdometerCounter digits={numericPrefix} reducedMotion={prefersReducedMotion} />
+                <span className="whitespace-pre">
+                  {labelSuffix} · {laneTag}
+                </span>
               </span>
             </span>
           </div>

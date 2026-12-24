@@ -10,23 +10,44 @@ gsap.registerPlugin(ScrollTrigger);
 const CLINIC_PHOTO_URL =
   'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=900&q=80';
 
+const HEADLINE_WORDS = [
+  { text: 'We', accent: false },
+  { text: 'deliver', accent: false },
+  { text: 'personalised', accent: false },
+  { text: 'dental', accent: false },
+  { text: 'care', accent: false },
+  { text: 'with', accent: false },
+  { text: 'modern', accent: true },
+  { text: 'precision', accent: true },
+  { text: 'and', accent: false },
+  { text: 'calm', accent: false },
+  { text: 'comfort', accent: false },
+  { text: 'for', accent: false },
+  { text: 'every', accent: false },
+  { text: 'smile.', accent: false },
+] as const;
+
+const FULL_HEADLINE = HEADLINE_WORDS.map((word) => word.text).join(' ');
+
 export function AboutSection() {
   const [imgFailed, setImgFailed] = useState(false);
+  const headlineRef = useRef<HTMLHeadingElement | null>(null);
   const metricsRef = useRef<HTMLDivElement | null>(null);
   const satisfactionRef = useRef<HTMLSpanElement | null>(null);
   const smilesRef = useRef<HTMLSpanElement | null>(null);
   const ratingRef = useRef<HTMLSpanElement | null>(null);
 
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   useEffect(() => {
+    const headlineEl = headlineRef.current;
     const metricsEl = metricsRef.current;
-    if (!metricsEl) {
+    if (!metricsEl && !headlineEl) {
       return;
     }
-
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion) {
       return;
@@ -35,50 +56,93 @@ export function AboutSection() {
     const counters = { satisfaction: 0, smiles: 0, rating: 0 };
 
     const ctx = gsap.context(() => {
-      gsap.to(counters, {
-        satisfaction: 98,
-        smiles: 4.2,
-        rating: 4.9,
-        duration: 1.2,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: metricsEl,
-          start: 'top 86%',
-          once: true,
-        },
-        onUpdate: () => {
-          if (satisfactionRef.current) {
-            satisfactionRef.current.textContent = `${Math.round(counters.satisfaction)}%`;
-          }
-          if (smilesRef.current) {
-            smilesRef.current.textContent = `${counters.smiles.toFixed(1)}k+`;
-          }
-          if (ratingRef.current) {
-            ratingRef.current.textContent = `${counters.rating.toFixed(1)}★`;
-          }
-        },
-      });
-    }, metricsRef);
+      if (headlineEl) {
+        const wordEls = headlineEl.querySelectorAll<HTMLElement>('[data-read-word]');
+        if (wordEls.length > 0) {
+          gsap.fromTo(
+            wordEls,
+            { color: '#B8C2D6' },
+            {
+              color: (_index: number, el: HTMLElement) =>
+                el.dataset.accent === 'true' ? '#5B73F5' : '#0E1525',
+              stagger: 0.08,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: headlineEl,
+                start: 'top 80%',
+                end: 'center 48%',
+                scrub: 0.4,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        }
+      }
+
+      if (metricsEl) {
+        gsap.to(counters, {
+          satisfaction: 98,
+          smiles: 4.2,
+          rating: 4.9,
+          duration: 1.2,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: metricsEl,
+            start: 'top 86%',
+            once: true,
+          },
+          onUpdate: () => {
+            if (satisfactionRef.current) {
+              satisfactionRef.current.textContent = `${Math.round(counters.satisfaction)}%`;
+            }
+            if (smilesRef.current) {
+              smilesRef.current.textContent = `${counters.smiles.toFixed(1)}k+`;
+            }
+            if (ratingRef.current) {
+              ratingRef.current.textContent = `${counters.rating.toFixed(1)}★`;
+            }
+          },
+        });
+      }
+    });
 
     return () => {
       ctx.revert();
     };
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <AlternatingSection id="about" toothSide="left" indexLabel="01 / 06" laneTag="ABOUT ALBA">
-      <div className="bg-[var(--bg-ice)] border border-[var(--border-subtle)] rounded-[28px] p-7 sm:p-9 lg:p-12">
+      <div className="bg-[#F5F7FF]/88 lg:bg-[#F5F7FF] backdrop-blur-[2px] lg:backdrop-blur-none border border-[var(--border-subtle)] rounded-[28px] p-7 sm:p-9 lg:p-12">
         <SectionLabel>About Our Practice</SectionLabel>
 
-        <h2 className="font-display text-[clamp(1.8rem,3vw,2.6rem)] font-bold leading-[1.15] tracking-[-0.03em] text-balance mt-5">
-          <span className="text-[var(--ink-muted)] font-semibold">
-            We deliver personalised dental care with{' '}
-          </span>
-          <span className="text-[var(--ink-primary)]">modern precision</span>
-          <span className="text-[var(--ink-muted)] font-semibold">
-            {' '}
-            and calm comfort for every smile.
-          </span>
+        <h2
+          ref={headlineRef}
+          aria-label={FULL_HEADLINE}
+          className="font-display text-[clamp(1.8rem,3vw,2.6rem)] font-bold leading-[1.15] tracking-[-0.03em] text-balance mt-5"
+        >
+          {HEADLINE_WORDS.map((word, index) => (
+            <span key={`${word.text}-${index}`}>
+              <span
+                aria-hidden="true"
+                data-read-word
+                data-accent={word.accent ? 'true' : 'false'}
+                className={
+                  prefersReducedMotion
+                    ? word.accent
+                      ? 'text-[var(--accent)]'
+                      : 'text-[#0E1525]'
+                    : word.accent
+                      ? 'font-bold'
+                      : 'font-semibold'
+                }
+                style={prefersReducedMotion ? undefined : { color: '#B8C2D6' }}
+              >
+                {word.text}
+              </span>
+              {index < HEADLINE_WORDS.length - 1 ? ' ' : ''}
+            </span>
+          ))}
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-7 items-center mt-8">

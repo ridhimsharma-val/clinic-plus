@@ -9,10 +9,11 @@ import {
 import type { ToothStageTargets } from '../three/toothState';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 interface DynamicPose {
   x: () => number;
-  y: string | (() => string);
+  y: string | number | (() => string) | (() => number);
   scale: number | (() => number);
   rotateX: number;
   rotateY: number;
@@ -228,6 +229,271 @@ function getDynamicHeroPose(): DynamicPose {
   };
 }
 
+function getMobileHeroOffset(): { x: number; y: number } {
+  const stage = document.querySelector('[data-mobile-hero-stage]');
+  if (!stage) {
+    return { x: 0, y: -window.innerHeight * 0.08 };
+  }
+  const rect = stage.getBoundingClientRect();
+  const docTop = rect.top + window.scrollY;
+  // Center crown at top-[30%] inside stage so crown, implant, and contact shadow stay framed inside arch
+  const desiredCenterY = docTop + rect.height * 0.3;
+  return {
+    x: 0,
+    y: desiredCenterY - window.innerHeight / 2,
+  };
+}
+
+function applyMobileHeroRestPose(targets: ToothStageTargets): void {
+  const { assemblyEl, glowEl, implantEl, shadowEl } = targets;
+  const heroOffset = getMobileHeroOffset();
+
+  gsap.set(assemblyEl, {
+    x: heroOffset.x,
+    y: heroOffset.y,
+    scale: 1,
+    rotateX: 2,
+    rotateY: -4,
+    rotateZ: 0,
+    opacity: 1,
+    force3D: true,
+  });
+
+  gsap.set(glowEl, {
+    x: heroOffset.x,
+    y: heroOffset.y,
+    opacity: 0.9,
+    force3D: true,
+  });
+
+  gsap.set(implantEl, {
+    y: '0vh',
+    scale: 1,
+    opacity: 1,
+    force3D: true,
+  });
+
+  gsap.set(shadowEl, {
+    opacity: 1,
+    force3D: true,
+  });
+}
+
+const MOBILE_WAYPOINTS: ChoreographyWaypoint[] = [
+  {
+    selector: '#about',
+    start: 'top 92%',
+    end: 'top 42%',
+    pose: {
+      x: () => window.innerWidth * -0.16,
+      y: () => 0,
+      scale: 1.18,
+      rotateZ: 7,
+      rotateY: 12,
+      rotateX: 2,
+      opacity: 0.22,
+      glowOpacity: 0.28,
+    },
+  },
+  {
+    selector: '#services',
+    start: 'top 90%',
+    end: 'top 38%',
+    pose: {
+      x: () => window.innerWidth * 0.16,
+      y: () => 0,
+      scale: 1.18,
+      rotateZ: -7,
+      rotateY: -12,
+      rotateX: 2,
+      opacity: 0.22,
+      glowOpacity: 0.28,
+    },
+  },
+  {
+    selector: '#technology',
+    start: 'top 90%',
+    end: 'top 38%',
+    pose: {
+      x: () => window.innerWidth * -0.15,
+      y: () => 0,
+      scale: 1.18,
+      rotateZ: 6,
+      rotateY: 10,
+      rotateX: 2,
+      opacity: 0.22,
+      glowOpacity: 0.28,
+    },
+  },
+  {
+    selector: '#process',
+    start: 'top 90%',
+    end: 'top 38%',
+    pose: {
+      x: () => window.innerWidth * 0.15,
+      y: () => 0,
+      scale: 1.18,
+      rotateZ: -6,
+      rotateY: -10,
+      rotateX: 2,
+      opacity: 0.22,
+      glowOpacity: 0.28,
+    },
+  },
+  {
+    selector: '#results',
+    start: 'top 96%',
+    end: 'top 72%',
+    pose: {
+      x: () => 0,
+      y: () => 0,
+      scale: 0.8,
+      rotateZ: 0,
+      rotateY: 0,
+      rotateX: 0,
+      opacity: 0,
+      glowOpacity: 0,
+    },
+  },
+  {
+    selector: '#team',
+    start: 'top 34%',
+    end: 'top 14%',
+    pose: {
+      x: () => window.innerWidth * -0.16,
+      y: () => 0,
+      scale: 1.18,
+      rotateZ: 6,
+      rotateY: 12,
+      rotateX: 2,
+      opacity: 0.22,
+      glowOpacity: 0.28,
+    },
+  },
+  {
+    selector: '#stories',
+    start: 'top 96%',
+    end: 'top 72%',
+    pose: {
+      x: () => 0,
+      y: () => 0,
+      scale: 0.8,
+      rotateZ: 0,
+      rotateY: 0,
+      rotateX: 0,
+      opacity: 0,
+      glowOpacity: 0,
+    },
+  },
+  {
+    selector: '#plans-faq',
+    start: 'top 34%',
+    end: 'top 14%',
+    pose: {
+      x: () => window.innerWidth * 0.15,
+      y: () => 0,
+      scale: 1.18,
+      rotateZ: -6,
+      rotateY: -12,
+      rotateX: 2,
+      opacity: 0.22,
+      glowOpacity: 0.28,
+    },
+  },
+  {
+    selector: '#book',
+    start: 'top 96%',
+    end: 'top 72%',
+    pose: {
+      x: () => 0,
+      y: () => 0,
+      scale: 0.8,
+      rotateZ: 0,
+      rotateY: 0,
+      rotateX: 0,
+      opacity: 0,
+      glowOpacity: 0,
+    },
+  },
+];
+
+function registerPoseWaypoints(
+  targets: ToothStageTargets,
+  waypoints: ChoreographyWaypoint[],
+  initialPose: DynamicPose,
+  scrubDuration: number,
+): void {
+  let prevPose = initialPose;
+
+  waypoints.forEach((waypoint) => {
+    const triggerEl = document.querySelector(waypoint.selector);
+    if (!triggerEl) {
+      return;
+    }
+
+    const fromPose = prevPose;
+    const toPose = waypoint.pose;
+
+    gsap.fromTo(
+      targets.assemblyEl,
+      {
+        x: fromPose.x,
+        y: fromPose.y,
+        scale: fromPose.scale,
+        rotateX: fromPose.rotateX,
+        rotateY: fromPose.rotateY,
+        rotateZ: fromPose.rotateZ,
+        opacity: fromPose.opacity,
+      },
+      {
+        x: toPose.x,
+        y: toPose.y,
+        scale: toPose.scale,
+        rotateX: toPose.rotateX,
+        rotateY: toPose.rotateY,
+        rotateZ: toPose.rotateZ,
+        opacity: toPose.opacity,
+        ease: 'none',
+        immediateRender: false,
+        force3D: true,
+        scrollTrigger: {
+          trigger: triggerEl,
+          start: waypoint.start,
+          end: waypoint.end,
+          scrub: scrubDuration,
+          invalidateOnRefresh: true,
+        },
+      },
+    );
+
+    gsap.fromTo(
+      targets.glowEl,
+      {
+        x: fromPose.x,
+        y: fromPose.y,
+        opacity: fromPose.glowOpacity,
+      },
+      {
+        x: toPose.x,
+        y: toPose.y,
+        opacity: toPose.glowOpacity,
+        ease: 'none',
+        immediateRender: false,
+        force3D: true,
+        scrollTrigger: {
+          trigger: triggerEl,
+          start: waypoint.start,
+          end: waypoint.end,
+          scrub: scrubDuration,
+          invalidateOnRefresh: true,
+        },
+      },
+    );
+
+    prevPose = toPose;
+  });
+}
+
 export function useToothChoreography(): void {
   const targets = useSyncExternalStore(
     subscribeToothStageTargets,
@@ -318,75 +584,114 @@ export function useToothChoreography(): void {
           );
         }
 
-        let prevPose: DynamicPose = getDynamicHeroPose();
+        registerPoseWaypoints(targets, WAYPOINTS, getDynamicHeroPose(), 0.45);
+      });
 
-        WAYPOINTS.forEach((waypoint) => {
-          const triggerEl = document.querySelector(waypoint.selector);
-          if (!triggerEl) {
-            return;
+      mm.add('(max-width: 1023px)', () => {
+        applyMobileHeroRestPose(targets);
+
+        const heroEl = document.querySelector('#hero');
+
+        const syncMobileHeroOnRefresh = () => {
+          if (window.scrollY < 40) {
+            applyMobileHeroRestPose(targets);
           }
+        };
 
-          const fromPose = prevPose;
-          const toPose = waypoint.pose;
+        let lastMobileWidth = window.innerWidth;
+        const handleMobileWidthResize = () => {
+          if (window.innerWidth !== lastMobileWidth) {
+            lastMobileWidth = window.innerWidth;
+            ScrollTrigger.refresh();
+          }
+        };
 
+        ScrollTrigger.addEventListener('refresh', syncMobileHeroOnRefresh);
+        window.addEventListener('resize', handleMobileWidthResize, { passive: true });
+
+        if (prefersReducedMotion) {
+          if (heroEl) {
+            gsap.fromTo(
+              [targets.assemblyEl, targets.glowEl],
+              { opacity: 1 },
+              {
+                opacity: 0,
+                ease: 'none',
+                immediateRender: false,
+                scrollTrigger: {
+                  trigger: heroEl,
+                  start: 'top top',
+                  end: 'bottom 65%',
+                  scrub: 0.45,
+                  invalidateOnRefresh: true,
+                  onLeaveBack: () => applyMobileHeroRestPose(targets),
+                },
+              },
+            );
+          }
+          return () => {
+            ScrollTrigger.removeEventListener('refresh', syncMobileHeroOnRefresh);
+            window.removeEventListener('resize', handleMobileWidthResize);
+          };
+        }
+
+        if (heroEl) {
           gsap.fromTo(
-            targets.assemblyEl,
+            targets.implantEl,
+            { y: '0vh', scale: 1, opacity: 1 },
             {
-              x: fromPose.x,
-              y: fromPose.y,
-              scale: fromPose.scale,
-              rotateX: fromPose.rotateX,
-              rotateY: fromPose.rotateY,
-              rotateZ: fromPose.rotateZ,
-              opacity: fromPose.opacity,
-            },
-            {
-              x: toPose.x,
-              y: toPose.y,
-              scale: toPose.scale,
-              rotateX: toPose.rotateX,
-              rotateY: toPose.rotateY,
-              rotateZ: toPose.rotateZ,
-              opacity: toPose.opacity,
+              y: '8vh',
+              scale: 0.85,
+              opacity: 0,
               ease: 'none',
               immediateRender: false,
               force3D: true,
               scrollTrigger: {
-                trigger: triggerEl,
-                start: waypoint.start,
-                end: waypoint.end,
+                trigger: heroEl,
+                start: 'top top',
+                end: 'bottom 65%',
                 scrub: 0.45,
                 invalidateOnRefresh: true,
+                onLeaveBack: () => applyMobileHeroRestPose(targets),
               },
             },
           );
 
           gsap.fromTo(
-            targets.glowEl,
+            targets.shadowEl,
+            { opacity: 1 },
             {
-              x: fromPose.x,
-              y: fromPose.y,
-              opacity: fromPose.glowOpacity,
-            },
-            {
-              x: toPose.x,
-              y: toPose.y,
-              opacity: toPose.glowOpacity,
+              opacity: 0,
               ease: 'none',
               immediateRender: false,
-              force3D: true,
               scrollTrigger: {
-                trigger: triggerEl,
-                start: waypoint.start,
-                end: waypoint.end,
+                trigger: heroEl,
+                start: 'top top',
+                end: 'bottom 65%',
                 scrub: 0.45,
                 invalidateOnRefresh: true,
               },
             },
           );
+        }
 
-          prevPose = toPose;
-        });
+        const initialMobilePose: DynamicPose = {
+          x: () => 0,
+          y: () => getMobileHeroOffset().y,
+          scale: 1,
+          rotateX: 2,
+          rotateY: -4,
+          rotateZ: 0,
+          opacity: 1,
+          glowOpacity: 0.9,
+        };
+
+        registerPoseWaypoints(targets, MOBILE_WAYPOINTS, initialMobilePose, 0.55);
+
+        return () => {
+          ScrollTrigger.removeEventListener('refresh', syncMobileHeroOnRefresh);
+          window.removeEventListener('resize', handleMobileWidthResize);
+        };
       });
     });
 

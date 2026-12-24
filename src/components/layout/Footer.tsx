@@ -35,11 +35,11 @@ export function Footer({ onNavigate }: FooterProps) {
   return (
     <footer
       id="footer"
-      className="relative z-20 bg-white border-t border-[var(--border-subtle)] pt-16 pb-10 px-6 lg:px-14"
+      className="relative z-20 bg-white border-t border-[var(--border-subtle)] pt-12 sm:pt-16 pb-8 sm:pb-10 px-6 lg:px-14"
     >
-      <div className="max-w-[1280px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-[var(--border-subtle)]">
+      <div className="max-w-[1280px] mx-auto grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-9 lg:gap-10 pb-10 border-b border-[var(--border-subtle)]">
         {/* Brand Column */}
-        <div className="lg:col-span-4">
+        <div className="col-span-2 lg:col-span-4">
           <a
             href="#hero"
             onClick={(e) => {
@@ -74,7 +74,7 @@ export function Footer({ onNavigate }: FooterProps) {
             and calm clinical care.
           </p>
 
-          <form noValidate onSubmit={handleSubscribe} className="mt-5 max-w-xs">
+          <form noValidate onSubmit={handleSubscribe} className="mt-5 max-w-sm">
             {subscribed ? (
               <div className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-ice)] border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--accent-hover)]">
                 <CheckCircle2 className="w-4 h-4 text-[var(--accent)]" />
@@ -82,7 +82,7 @@ export function Footer({ onNavigate }: FooterProps) {
               </div>
             ) : (
               <div>
-                <div className="flex items-center gap-2">
+                <div className="relative flex items-center bg-[#F8F9FF] border border-[var(--border-subtle)] focus-within:border-[var(--accent)] focus-within:bg-white focus-within:ring-2 focus-within:ring-[var(--accent)]/15 rounded-full p-1 pl-4 max-w-sm transition-colors">
                   <label htmlFor="footer-updates-email" className="sr-only">
                     Email for dental care updates
                   </label>
@@ -95,28 +95,28 @@ export function Footer({ onNavigate }: FooterProps) {
                       if (emailError) setEmailError('');
                     }}
                     placeholder="Email for dental care updates"
-                    className="flex-1 min-w-0 rounded-full border border-[var(--border-subtle)] bg-[#FAFBFD] px-4 py-2 text-xs text-[var(--ink-primary)] focus:bg-white focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full bg-transparent text-[13.5px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none pr-2"
                   />
                   <button
                     type="submit"
                     aria-label="Subscribe to dental care updates"
-                    className="w-9 h-9 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                    className="w-9 h-9 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white flex items-center justify-center shrink-0 transition-colors active:scale-[0.97] cursor-pointer"
                   >
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
-                {emailError && <p className="mt-1.5 text-xs text-rose-600">{emailError}</p>}
+                {emailError && <p className="mt-1.5 pl-2 text-xs text-rose-600">{emailError}</p>}
               </div>
             )}
           </form>
         </div>
 
         {/* Treatments */}
-        <div className="lg:col-span-3">
-          <h3 className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+        <div className="col-span-1 lg:col-span-3">
+          <h3 className="font-mono-tech text-[10.5px] font-medium uppercase tracking-[0.14em] text-[var(--ink-muted)] mb-3.5">
             Treatments
           </h3>
-          <ul className="mt-4 space-y-2.5 text-sm">
+          <ul className="space-y-2.5 text-[14px] text-[var(--ink-secondary)]">
             {DENTAL_SERVICES.map((service) => (
               <li key={service.id}>
                 <a
@@ -125,7 +125,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     e.preventDefault();
                     onNavigate('#services');
                   }}
-                  className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors"
+                  className="hover:text-[var(--ink-primary)] transition-colors"
                 >
                   {service.title}
                 </a>
@@ -135,11 +135,11 @@ export function Footer({ onNavigate }: FooterProps) {
         </div>
 
         {/* Clinic Links */}
-        <div className="lg:col-span-2">
-          <h3 className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+        <div className="col-span-1 lg:col-span-2">
+          <h3 className="font-mono-tech text-[10.5px] font-medium uppercase tracking-[0.14em] text-[var(--ink-muted)] mb-3.5">
             Clinic
           </h3>
-          <ul className="mt-4 space-y-2.5 text-sm">
+          <ul className="space-y-2.5 text-[14px] text-[var(--ink-secondary)]">
             {CLINIC_LINKS.map((item) => (
               <li key={item.href}>
                 <a
@@ -148,7 +148,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     e.preventDefault();
                     onNavigate(item.href);
                   }}
-                  className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors"
+                  className="hover:text-[var(--ink-primary)] transition-colors"
                 >
                   {item.label}
                 </a>
@@ -158,11 +158,11 @@ export function Footer({ onNavigate }: FooterProps) {
         </div>
 
         {/* Contact & Hours */}
-        <div className="lg:col-span-3">
-          <h3 className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+        <div className="col-span-2 lg:col-span-3 max-lg:bg-[#F8F9FF] max-lg:border max-lg:border-[var(--border-subtle)] max-lg:rounded-2xl max-lg:p-5">
+          <h3 className="font-mono-tech text-[10.5px] font-medium uppercase tracking-[0.14em] text-[var(--ink-muted)] mb-3.5">
             Contact &amp; Hours
           </h3>
-          <div className="mt-4 space-y-2.5 text-sm text-[var(--ink-secondary)]">
+          <div className="space-y-2.5 text-[13.5px] text-[var(--ink-secondary)]">
             <p>{CLINIC_PROFILE.address}</p>
             <p>
               <a
@@ -191,7 +191,7 @@ export function Footer({ onNavigate }: FooterProps) {
         </div>
       </div>
 
-      <div className="max-w-[1280px] mx-auto pt-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12.5px] text-[var(--ink-muted)]">
+      <div className="max-w-[1280px] mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[12px] text-[var(--ink-muted)] text-center sm:text-left">
         <p>© 2026 Alba Dental Studio. All rights reserved.</p>
         <p>Prototype showcase — sample clinic details.</p>
       </div>

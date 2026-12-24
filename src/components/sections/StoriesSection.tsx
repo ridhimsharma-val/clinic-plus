@@ -1,13 +1,22 @@
 import { Quote, Star } from 'lucide-react';
 import { PATIENT_REVIEWS } from '../../data/clinic';
+import { PrintGrainOverlay } from '../ui/PrintGrainOverlay';
 
 export function StoriesSection() {
+  const handleCardPointerMove = (event: React.PointerEvent<HTMLElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+    event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`);
+  };
+
   return (
     <section
       id="stories"
-      className="relative z-20 bg-[var(--dark-canvas)] text-white py-20 sm:py-24 lg:py-32 px-6 lg:px-14"
+      className="relative z-20 overflow-hidden bg-[var(--dark-canvas)] text-white py-20 sm:py-24 lg:py-32 px-6 lg:px-14"
     >
-      <div className="max-w-[1280px] mx-auto w-full">
+      <PrintGrainOverlay />
+
+      <div className="relative z-10 max-w-[1280px] mx-auto w-full">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
             <span className="inline-flex items-center gap-2 bg-[var(--dark-surface)] border border-white/10 text-[var(--dark-accent)] text-xs font-medium px-3.5 py-1.5 rounded-full w-fit">
@@ -39,9 +48,25 @@ export function StoriesSection() {
             return (
               <article
                 key={review.id}
-                className={`${spanClass} bg-[var(--dark-surface)] border border-white/10 rounded-[24px] p-6 sm:p-7 flex flex-col justify-between`}
+                onPointerMove={handleCardPointerMove}
+                className={`${spanClass} group relative bg-[var(--dark-surface)] border border-white/10 rounded-[24px] p-6 sm:p-7 flex flex-col justify-between`}
               >
-                <div>
+                {/* 1px CSS-masked perimeter border glow tracking pointer coordinates */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-[24px] p-px opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                  style={{
+                    background:
+                      'radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(142,161,255,0.55), transparent 70%)',
+                    WebkitMask:
+                      'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                    mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                    WebkitMaskComposite: 'xor',
+                    maskComposite: 'exclude',
+                  }}
+                />
+
+                <div className="relative z-10">
                   <div className="flex items-center justify-between gap-3">
                     <div
                       className="inline-flex items-center gap-1"
@@ -69,7 +94,7 @@ export function StoriesSection() {
                   </div>
                 </div>
 
-                <div className="pt-5 mt-6 border-t border-white/10 flex items-center justify-between gap-3">
+                <div className="relative z-10 pt-5 mt-6 border-t border-white/10 flex items-center justify-between gap-3">
                   <p className="font-display text-sm font-semibold text-white">
                     {review.patientName}
                   </p>

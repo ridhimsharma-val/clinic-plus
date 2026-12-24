@@ -84,7 +84,7 @@ export function TeamSection({ onBookDoctor }: TeamSectionProps) {
       indexLabel="05 / 06"
       laneTag="SPECIALISTS"
     >
-      <div className="bg-white border border-[var(--border-subtle)] shadow-[0_24px_60px_-30px_rgba(91,115,245,0.14)] rounded-[28px] p-7 sm:p-9 lg:p-12">
+      <div className="bg-white/88 lg:bg-white backdrop-blur-[2px] lg:backdrop-blur-none border border-[var(--border-subtle)] shadow-[0_24px_60px_-30px_rgba(91,115,245,0.14)] rounded-[28px] p-7 sm:p-9 lg:p-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <SectionLabel>Clinical Team</SectionLabel>

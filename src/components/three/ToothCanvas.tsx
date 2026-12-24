@@ -1,43 +1,17 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { setToothStageTargets } from '../../three/toothState';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const DESKTOP_QUERY = '(min-width: 1024px)';
-
-function subscribeDesktop(callback: () => void): () => void {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return () => {};
-  }
-  const mq = window.matchMedia(DESKTOP_QUERY);
-  mq.addEventListener('change', callback);
-  return () => mq.removeEventListener('change', callback);
-}
-
-function getDesktopSnapshot(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false;
-  }
-  return window.matchMedia(DESKTOP_QUERY).matches;
-}
-
-function getDesktopServerSnapshot(): boolean {
-  return false;
-}
-
 export function ToothCanvas() {
-  const isDesktop = useSyncExternalStore(
-    subscribeDesktop,
-    getDesktopSnapshot,
-    getDesktopServerSnapshot,
-  );
 
   const glowRef = useRef<HTMLDivElement | null>(null);
   const assemblyRef = useRef<HTMLDivElement | null>(null);
   const crownParallaxRef = useRef<HTMLDivElement | null>(null);
   const crownBobRef = useRef<HTMLDivElement | null>(null);
+  const glintRef = useRef<HTMLDivElement | null>(null);
   const implantScrollRef = useRef<HTMLDivElement | null>(null);
   const implantParallaxRef = useRef<HTMLDivElement | null>(null);
   const implantBobRef = useRef<HTMLDivElement | null>(null);
@@ -47,11 +21,6 @@ export function ToothCanvas() {
   const [implantError, setImplantError] = useState(false);
 
   useEffect(() => {
-    if (!isDesktop) {
-      setToothStageTargets(null);
-      return;
-    }
-
     const assemblyEl = assemblyRef.current;
     const glowEl = glowRef.current;
     const implantEl = implantScrollRef.current;
@@ -73,10 +42,10 @@ export function ToothCanvas() {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const hasFinePointer =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches;
+    const desktopPointerQuery =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(min-width: 1024px) and (pointer: fine)')
+        : null;
 
     let ctx: gsap.Context | null = null;
     let cleanupParallax: (() => void) | null = null;
@@ -111,10 +80,33 @@ export function ToothCanvas() {
             },
           );
         }
+
+        if (glintRef.current) {
+          gsap.fromTo(
+            glintRef.current,
+            { xPercent: -120 },
+            {
+              keyframes: [
+                { xPercent: 120 },
+                { xPercent: -120 },
+                { xPercent: 120 },
+                { xPercent: -120 },
+                { xPercent: 120 },
+              ],
+              ease: 'none',
+              scrollTrigger: {
+                start: 0,
+                end: 'max',
+                scrub: 0.45,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        }
       });
 
-      // Subtle desktop Hero pointer depth parallax on dedicated middle layers
-      if (hasFinePointer && crownParallaxRef.current && implantParallaxRef.current) {
+      // Subtle desktop Hero pointer depth parallax strictly gated to (min-width: 1024px) and (pointer: fine)
+      if (crownParallaxRef.current && implantParallaxRef.current) {
         const crownLayer = crownParallaxRef.current;
         const implantLayer = implantParallaxRef.current;
 
@@ -147,7 +139,10 @@ export function ToothCanvas() {
         };
 
         const handlePointerMove = (event: PointerEvent) => {
-          if (window.scrollY >= window.innerHeight * 0.82) {
+          if (
+            !desktopPointerQuery?.matches ||
+            window.scrollY >= window.innerHeight * 0.82
+          ) {
             resetParallax();
             return;
           }
@@ -164,19 +159,24 @@ export function ToothCanvas() {
           implantRotY(nx * 2);
         };
 
-        const handleScrollReset = () => {
-          if (window.scrollY >= window.innerHeight * 0.82) {
+        const handleScrollOrResize = () => {
+          if (
+            !desktopPointerQuery?.matches ||
+            window.scrollY >= window.innerHeight * 0.82
+          ) {
             resetParallax();
           }
         };
 
         window.addEventListener('pointermove', handlePointerMove, { passive: true });
-        window.addEventListener('scroll', handleScrollReset, { passive: true });
+        window.addEventListener('scroll', handleScrollOrResize, { passive: true });
+        window.addEventListener('resize', handleScrollOrResize, { passive: true });
         document.addEventListener('pointerleave', resetParallax);
 
         cleanupParallax = () => {
           window.removeEventListener('pointermove', handlePointerMove);
-          window.removeEventListener('scroll', handleScrollReset);
+          window.removeEventListener('scroll', handleScrollOrResize);
+          window.removeEventListener('resize', handleScrollOrResize);
           document.removeEventListener('pointerleave', resetParallax);
         };
       }
@@ -187,47 +187,65 @@ export function ToothCanvas() {
       ctx?.revert();
       setToothStageTargets(null);
     };
-  }, [isDesktop]);
-
-  if (!isDesktop) {
-    return null;
-  }
+  }, []);
 
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-[1] pointer-events-none hidden lg:block overflow-hidden"
+      className="fixed inset-0 z-[1] pointer-events-none block overflow-hidden"
     >
       {/* Flat ambient halo kept outside preserve-3d so tilted crown never intersects glow plane */}
       <div className="absolute inset-0 flex items-center justify-center">
         <div
           ref={glowRef}
-          className="w-[clamp(480px,40vw,700px)] h-[clamp(480px,40vw,700px)] rounded-full bg-[radial-gradient(circle,rgba(91,115,245,0.14)_0%,rgba(190,205,255,0.08)_44%,transparent_72%)] blur-2xl will-change-transform"
+          className="w-[clamp(280px,78vw,440px)] h-[clamp(280px,78vw,440px)] lg:w-[clamp(480px,40vw,700px)] lg:h-[clamp(480px,40vw,700px)] rounded-full bg-[radial-gradient(circle,rgba(91,115,245,0.14)_0%,rgba(190,205,255,0.08)_44%,transparent_72%)] blur-2xl will-change-transform"
         />
       </div>
 
-      {/* Center anchor stage: crown wrapper is centered directly at (50%, 50%) with zero layout height from implant */}
+      {/* Center anchor stage: crown wrapper scales cleanly across mobile/tablet and lg: desktop */}
       <div className="relative z-10 w-full h-full flex items-center justify-center [perspective:1100px] [transform-style:preserve-3d]">
         <div
           ref={assemblyRef}
-          className="relative w-[clamp(290px,25vw,410px)] [transform-style:preserve-3d] will-change-transform"
+          className="relative w-[clamp(124px,32vw,175px)] lg:w-[clamp(290px,25vw,410px)] [transform-style:preserve-3d] will-change-transform"
         >
           {/* Photorealistic Porcelain Crown: ScrollTrigger outer -> Parallax middle -> Idle bob inner */}
           <div
             ref={crownParallaxRef}
             className="w-full [transform-style:preserve-3d] will-change-transform"
           >
-            <div ref={crownBobRef} className="w-full will-change-transform">
+            <div ref={crownBobRef} className="relative w-full will-change-transform">
               {!crownError && (
-                <img
-                  src="/images/tooth-crown.png"
-                  alt=""
-                  aria-hidden="true"
-                  draggable={false}
-                  onLoad={() => ScrollTrigger.refresh()}
-                  onError={() => setCrownError(true)}
-                  className="w-full h-auto object-contain select-none saturate-[0.80] contrast-[1.04] brightness-[0.98] drop-shadow-[0_34px_56px_rgba(32,48,96,0.16)]"
-                />
+                <>
+                  <img
+                    src="/images/tooth-crown.png"
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    onLoad={() => ScrollTrigger.refresh()}
+                    onError={() => setCrownError(true)}
+                    className="w-full h-auto object-contain select-none saturate-[0.80] contrast-[1.04] brightness-[0.98] drop-shadow-[0_34px_56px_rgba(32,48,96,0.16)]"
+                  />
+                  {/* Alpha-masked specular glint strictly clipped to porcelain crown silhouette */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden"
+                    style={{
+                      WebkitMaskImage: "url('/images/tooth-crown.png')",
+                      maskImage: "url('/images/tooth-crown.png')",
+                      WebkitMaskSize: 'contain',
+                      maskSize: 'contain',
+                      WebkitMaskRepeat: 'no-repeat',
+                      maskRepeat: 'no-repeat',
+                      WebkitMaskPosition: 'center',
+                      maskPosition: 'center',
+                    }}
+                  >
+                    <div
+                      ref={glintRef}
+                      className="relative -top-[20%] -left-[20%] w-[140%] h-[140%] bg-[linear-gradient(112deg,transparent_34%,rgba(255,255,255,0.52)_50%,rgba(228,233,255,0.28)_57%,transparent_70%)] will-change-transform"
+                    />
+                  </div>
+                </>
               )}
             </div>
           </div>
@@ -235,7 +253,7 @@ export function ToothCanvas() {
           {/* Coaxial Surgical Titanium Implant + Contact Shadow (pulled out of layout flow) */}
           <div
             ref={implantScrollRef}
-            className="absolute top-[calc(100%-6px)] left-1/2 -translate-x-1/2 w-[44%] flex flex-col items-center will-change-transform"
+            className="absolute top-[calc(100%+2px)] lg:top-[calc(100%-6px)] left-1/2 -translate-x-1/2 w-[42%] lg:w-[44%] flex flex-col items-center will-change-transform"
           >
             <div
               ref={implantParallaxRef}
@@ -258,7 +276,7 @@ export function ToothCanvas() {
 
             <div
               ref={shadowRef}
-              className="absolute top-[calc(100%+4px)] left-1/2 -translate-x-1/2 w-[150%] h-[22px] rounded-full bg-[radial-gradient(ellipse,rgba(43,59,107,0.16)_0%,transparent_72%)] blur-sm will-change-transform"
+              className="absolute top-[calc(100%+4px)] left-1/2 -translate-x-1/2 w-[150%] h-[18px] lg:h-[22px] rounded-full bg-[radial-gradient(ellipse,rgba(43,59,107,0.16)_0%,transparent_72%)] blur-sm will-change-transform"
             />
           </div>
         </div>

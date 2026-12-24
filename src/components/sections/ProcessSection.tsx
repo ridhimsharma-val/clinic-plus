@@ -101,7 +101,7 @@ export function ProcessSection({ onStartBooking }: ProcessSectionProps) {
       indexLabel="04 / 06"
       laneTag="PATIENT JOURNEY"
     >
-      <div className="bg-white border border-[var(--border-subtle)] shadow-[0_24px_60px_-30px_rgba(14,21,37,0.08)] rounded-[28px] p-7 sm:p-9 lg:p-12">
+      <div className="bg-white/88 lg:bg-white backdrop-blur-[2px] lg:backdrop-blur-none border border-[var(--border-subtle)] shadow-[0_24px_60px_-30px_rgba(14,21,37,0.08)] rounded-[28px] p-7 sm:p-9 lg:p-12">
         <SectionLabel>4-Step Visit Flow</SectionLabel>
 
         <h2 className="font-display text-[clamp(1.75rem,2.8vw,2.35rem)] font-bold tracking-[-0.03em] leading-[1.1] text-[var(--ink-primary)] mt-4">

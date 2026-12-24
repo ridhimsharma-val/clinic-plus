@@ -54,7 +54,7 @@ export function PlansFaqSection({ onEnquirePlan }: PlansFaqSectionProps) {
       indexLabel="06 / 06"
       laneTag="PLANS & FAQ"
     >
-      <div className="bg-white border border-[var(--border-subtle)] shadow-[0_24px_60px_-30px_rgba(91,115,245,0.14)] rounded-[28px] p-7 sm:p-9 lg:p-12 space-y-10">
+      <div className="bg-white/88 lg:bg-white backdrop-blur-[2px] lg:backdrop-blur-none border border-[var(--border-subtle)] shadow-[0_24px_60px_-30px_rgba(91,115,245,0.14)] rounded-[28px] p-7 sm:p-9 lg:p-12 space-y-10">
         {/* Part A — Featured Annual Care Plan with Individual / Family Toggle */}
         <div className="bg-gradient-to-br from-[#EDF1FF] to-[#E2E8FF] border border-[var(--accent)]/15 rounded-[22px] p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4">

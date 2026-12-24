@@ -1,12 +1,210 @@
-import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowDown, ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import { useLenis } from '../../hooks/useLenisGsap';
+import { PrintGrainOverlay } from '../ui/PrintGrainOverlay';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export interface HeroSectionProps {
   onHoldSlot?: () => void;
+  introComplete?: boolean;
 }
 
-export function HeroSection({ onHoldSlot }: HeroSectionProps) {
+interface AnatomyPin {
+  id: 'porcelain' | 'margin' | 'titanium';
+  title: string;
+  detail: string;
+  positionClass: string;
+  popoverClass: string;
+}
+
+const ANATOMY_PINS: readonly AnatomyPin[] = [
+  {
+    id: 'porcelain',
+    title: 'Layered E-max Porcelain',
+    detail: 'Hand-finished translucent ceramic matched to neighboring enamel shades.',
+    positionClass: 'top-[13%] left-[2%]',
+    popoverClass: 'right-8 -top-5',
+  },
+  {
+    id: 'margin',
+    title: '±25 µm Milled Margin',
+    detail: 'Digitally contoured 5-axis seating collar designed for seamless gum fit.',
+    positionClass: 'top-[62%] left-[15%]',
+    popoverClass: 'left-8 -top-4',
+  },
+  {
+    id: 'titanium',
+    title: 'Grade 5 Titanium',
+    detail: 'Biocompatible threaded fixture supporting natural bite strength.',
+    positionClass: 'top-[78%] right-[16%]',
+    popoverClass: 'left-8 -top-4',
+  },
+] as const;
+
+export function HeroSection({ onHoldSlot, introComplete = true }: HeroSectionProps) {
   const { scrollTo } = useLenis();
+  const [activePinId, setActivePinId] = useState<AnatomyPin['id'] | null>(null);
+  const [pinsVisible, setPinsVisible] = useState(true);
+
+  const heroSectionRef = useRef<HTMLElement | null>(null);
+  const pinsLayerRef = useRef<HTMLDivElement | null>(null);
+  const headlineLinesRef = useRef<HTMLHeadingElement | null>(null);
+  const hasRevealedHeadlineRef = useRef(false);
+  const archRef = useRef<HTMLDivElement | null>(null);
+  const reticleGroupRef = useRef<SVGSVGElement | null>(null);
+  const outerDashedRingRef = useRef<SVGCircleElement | null>(null);
+  const innerRingRef = useRef<SVGCircleElement | null>(null);
+
+  useEffect(() => {
+    const sectionEl = heroSectionRef.current;
+    const archEl = archRef.current;
+    const reticleEl = reticleGroupRef.current;
+    const outerRingEl = outerDashedRingRef.current;
+    const innerRingEl = innerRingRef.current;
+
+    if (!sectionEl || !archEl || !reticleEl || !outerRingEl || !innerRingEl) {
+      return;
+    }
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      return;
+    }
+
+    const mm = gsap.matchMedia();
+    const ctx = gsap.context(() => {
+      mm.add('(min-width: 1024px)', () => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: 'top top',
+            end: 'bottom 25%',
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        tl.fromTo(
+          reticleEl,
+          { scale: 1, opacity: 1 },
+          { scale: 1.38, opacity: 0, ease: 'none', force3D: true },
+          0,
+        )
+          .fromTo(
+            outerRingEl,
+            { rotation: 0 },
+            { rotation: 36, svgOrigin: '180 180', ease: 'none' },
+            0,
+          )
+          .fromTo(
+            innerRingEl,
+            { rotation: 0 },
+            { rotation: -24, svgOrigin: '180 180', ease: 'none' },
+            0,
+          )
+          .fromTo(
+            archEl,
+            { scale: 1, opacity: 1 },
+            { scale: 0.94, opacity: 0.15, ease: 'none', force3D: true },
+            0,
+          );
+      });
+    }, sectionEl);
+
+    return () => {
+      ctx.revert();
+      mm.revert();
+    };
+  }, []);
+
+  // Masked line reveal on Hero headline lines once intro curtain lifts (or at load if skipped)
+  useEffect(() => {
+    if (!introComplete || hasRevealedHeadlineRef.current) {
+      return;
+    }
+    hasRevealedHeadlineRef.current = true;
+
+    const headingEl = headlineLinesRef.current;
+    if (!headingEl) {
+      return;
+    }
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const lines = headingEl.querySelectorAll<HTMLElement>('[data-hero-line]');
+    if (lines.length === 0) {
+      return;
+    }
+
+    if (prefersReducedMotion) {
+      gsap.set(lines, { yPercent: 0, opacity: 1 });
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        lines,
+        { yPercent: 110, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        },
+      );
+    }, headingEl);
+
+    return () => {
+      ctx.revert();
+    };
+  }, [introComplete]);
+
+  // Hide Hero anatomy pins on scroll > 40px and close active popover on Escape or outside click
+  useEffect(() => {
+    const handleScroll = () => {
+      const shouldShow = window.scrollY <= 40;
+      setPinsVisible((prev) => (prev === shouldShow ? prev : shouldShow));
+      if (!shouldShow) {
+        setActivePinId(null);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActivePinId(null);
+      }
+    };
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      const layer = pinsLayerRef.current;
+      if (layer && !layer.contains(event.target as Node)) {
+        setActivePinId(null);
+      }
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleOutsideClick);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, []);
 
   const handleHoldSlot = () => {
     if (onHoldSlot) {
@@ -18,21 +216,43 @@ export function HeroSection({ onHoldSlot }: HeroSectionProps) {
 
   return (
     <section
+      ref={heroSectionRef}
       id="hero"
-      className="relative min-h-screen flex flex-col justify-between pt-24 lg:pt-28 pb-8 lg:pb-10 px-6 lg:px-10 bg-[radial-gradient(ellipse_at_50%_54%,#EDF1FF_0%,#F7F9FF_40%,#FFFFFF_78%)]"
+      className="relative min-h-screen flex flex-col justify-between pt-16 pb-5 sm:pt-20 sm:pb-6 lg:pt-28 lg:pb-10 px-6 lg:px-10 bg-[radial-gradient(ellipse_at_50%_54%,#EDF1FF_0%,#F7F9FF_40%,#FFFFFF_78%)]"
     >
-      {/* Decorative Studio Arch Plinth & Precision Reticle Layer (sits at z-0 behind fixed ToothCanvas z-[1]) */}
+      {/* Decorative Studio Architectural Grid, Arch Plinth & Precision Reticle Layer (z-0 behind fixed ToothCanvas z-[1]) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden hidden lg:flex items-center justify-center"
       >
-        <div className="relative translate-y-[-3%] w-[clamp(290px,27vw,400px)] h-[min(74vh,610px)] rounded-t-full rounded-b-[44px] bg-gradient-to-b from-[#E6ECFF]/90 via-[#F2F5FF]/70 to-transparent border-t border-x border-[#5B73F5]/[0.11] flex items-center justify-center">
+        {/* Whisper-quiet 48px architectural engineering grid faded via radial mask */}
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(91,115,245,0.048) 1px, transparent 1px), linear-gradient(to bottom, rgba(91,115,245,0.048) 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
+            WebkitMaskImage:
+              'radial-gradient(ellipse 58% 68% at 50% 48%, black 22%, transparent 78%)',
+            maskImage:
+              'radial-gradient(ellipse 58% 68% at 50% 48%, black 22%, transparent 78%)',
+          }}
+        />
+
+        <div
+          ref={archRef}
+          className="relative overflow-hidden translate-y-[-3%] w-[clamp(290px,27vw,400px)] h-[min(74vh,610px)] rounded-t-full rounded-b-[44px] bg-gradient-to-b from-[#E6ECFF]/90 via-[#F2F5FF]/70 to-transparent border-t border-x border-[#5B73F5]/[0.11] flex items-center justify-center will-change-transform"
+        >
+          <PrintGrainOverlay />
+
           <svg
+            ref={reticleGroupRef}
             viewBox="0 0 360 360"
             fill="none"
-            className="w-[88%] h-auto -translate-y-[10%]"
+            className="w-[88%] h-auto -translate-y-[10%] will-change-transform"
           >
             <circle
+              ref={outerDashedRingRef}
               cx="180"
               cy="180"
               r="164"
@@ -48,11 +268,13 @@ export function HeroSection({ onHoldSlot }: HeroSectionProps) {
               strokeWidth="1"
             />
             <circle
+              ref={innerRingRef}
               cx="180"
               cy="180"
               r="92"
               stroke="rgba(91,115,245,0.13)"
               strokeWidth="1"
+              strokeDasharray="24 10"
             />
             <line
               x1="180"
@@ -94,28 +316,116 @@ export function HeroSection({ onHoldSlot }: HeroSectionProps) {
         </div>
       </div>
 
+      {/* Desktop Tap-to-Inspect Anatomy Pins (lg: only, z-20 above crown, auto-hides past scrollY > 40) */}
+      <div
+        ref={pinsLayerRef}
+        className={`hidden lg:flex pointer-events-none absolute inset-0 z-20 items-center justify-center transition-opacity duration-300 ${
+          pinsVisible ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <div className="relative translate-y-[-3%] w-[clamp(290px,27vw,400px)] h-[min(74vh,610px)]">
+          {ANATOMY_PINS.map((pin) => {
+            const isOpen = pinsVisible && activePinId === pin.id;
+
+            return (
+              <div
+                key={pin.id}
+                className={`absolute ${pin.positionClass} ${
+                  pinsVisible ? 'pointer-events-auto' : 'pointer-events-none'
+                }`}
+              >
+                <button
+                  type="button"
+                  aria-label={`Inspect ${pin.title}`}
+                  aria-expanded={isOpen}
+                  onClick={() =>
+                    setActivePinId((prev) => (prev === pin.id ? null : pin.id))
+                  }
+                  className="relative w-6 h-6 rounded-full flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute w-4 h-4 rounded-full bg-[var(--accent)]/35 motion-safe:animate-ping motion-reduce:hidden"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`relative w-2 h-2 rounded-full transition-transform duration-200 ring-4 ${
+                      isOpen
+                        ? 'bg-[var(--accent-hover)] ring-[var(--accent)]/30 scale-125'
+                        : 'bg-[var(--accent)] ring-[var(--accent)]/15'
+                    }`}
+                  />
+                </button>
+
+                {isOpen && (
+                  <div
+                    role="dialog"
+                    aria-label={pin.title}
+                    className={`absolute ${pin.popoverClass} z-30 w-[230px] bg-white/95 backdrop-blur-md border border-[var(--border-subtle)] rounded-2xl p-4 shadow-xl text-left`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-display text-[13px] font-semibold leading-snug text-[var(--ink-primary)]">
+                        {pin.title}
+                      </p>
+                      <button
+                        type="button"
+                        aria-label={`Close ${pin.title}`}
+                        onClick={() => setActivePinId(null)}
+                        className="w-5 h-5 rounded-full text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-ice)] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <p className="mt-1.5 text-[12px] leading-[1.5] text-[var(--ink-secondary)]">
+                      {pin.detail}
+                    </p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Centered 3-Column Hero Frame */}
-      <div className="max-w-[1280px] mx-auto w-full my-auto grid grid-cols-1 lg:grid-cols-[1.08fr_0.96fr_0.96fr] items-center gap-6 lg:gap-4">
+      <div className="max-w-[1280px] mx-auto w-full my-auto grid grid-cols-1 lg:grid-cols-[1.08fr_0.96fr_0.96fr] items-center gap-1 lg:gap-4">
         {/* Left Column */}
         <div className="relative z-20 max-w-[440px]">
           <span className="bg-[var(--accent-soft)] text-[var(--accent-hover)] text-xs font-medium px-3.5 py-1.5 rounded-full inline-flex w-fit">
             Precision Cosmetic &amp; Implant Studio
           </span>
 
-          <h1 className="font-display text-[clamp(2.75rem,5.2vw,4.75rem)] font-bold leading-[1.03] tracking-[-0.035em] text-[var(--ink-primary)] mt-5">
-            Dental Care
-            <br />
-            Made
-            <br />
-            <span className="text-[var(--accent)]">Simple.</span>
+          <h1
+            ref={headlineLinesRef}
+            aria-label="Dental Care Made Simple."
+            className="font-display text-[clamp(2.35rem,8.5vw,3rem)] lg:text-[clamp(2.75rem,5.2vw,4.75rem)] font-bold leading-[1.03] tracking-[-0.035em] text-[var(--ink-primary)] mt-3.5 lg:mt-5"
+          >
+            <span className="block overflow-hidden">
+              <span data-hero-line className="block will-change-transform">
+                Dental Care
+              </span>
+            </span>
+            <span className="block overflow-hidden">
+              <span data-hero-line className="block will-change-transform">
+                Made
+              </span>
+            </span>
+            <span className="block overflow-hidden">
+              <span
+                data-hero-line
+                className="block text-[var(--accent)] will-change-transform"
+              >
+                Simple.
+              </span>
+            </span>
           </h1>
 
-          <p className="text-[15px] leading-[1.6] text-[var(--ink-secondary)] max-w-[38ch] mt-5">
+          <p className="text-[14.5px] lg:text-[15px] leading-[1.55] lg:leading-[1.6] text-[var(--ink-secondary)] max-w-[38ch] mt-3 lg:mt-5">
             Calm, specialist-led cosmetic and implant dentistry powered by 3D intraoral scanning and
             painless precision care.
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-4">
+          <div className="mt-5 lg:mt-7 flex flex-wrap items-center gap-4">
             <a
               href="#book"
               onClick={(e) => {
@@ -218,53 +528,57 @@ export function HeroSection({ onHoldSlot }: HeroSectionProps) {
           </div>
         </div>
 
-        {/* Mobile/Tablet Hero Visual (< lg) */}
-        <div className="lg:hidden relative z-20 my-6">
-          <div className="rounded-[28px] bg-[var(--bg-ice)] border border-[var(--border-subtle)] p-6 flex flex-col items-center text-center">
-            <svg
-              width="112"
-              height="136"
-              viewBox="0 0 112 136"
-              fill="none"
-              aria-hidden="true"
-              className="mb-4"
-            >
-              <defs>
-                <linearGradient id="mobileCrownGrad" x1="20" y1="12" x2="92" y2="76" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#FFFFFF" />
-                  <stop offset="55%" stopColor="#E4E9FF" />
-                  <stop offset="100%" stopColor="#C3D0FF" />
-                </linearGradient>
-                <linearGradient id="mobileImplantGrad" x1="42" y1="84" x2="70" y2="128" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#9BA7C0" />
-                  <stop offset="100%" stopColor="#5D6B88" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M36 16c-11 0-19 8.5-19 20.5 0 14.5 7.2 27.2 12.2 35.5 2.4 4 6.7 6 11.2 6h31.2c4.5 0 8.8-2 11.2-6C87.8 63.7 95 51 95 36.5 95 24.5 87 16 76 16c-6.4 0-11.2 2.4-15.6 5.2-2.7 1.7-6.1 1.7-8.8 0C47.2 18.4 42.4 16 36 16Z"
-                fill="url(#mobileCrownGrad)"
-                stroke="#8EA1FF"
-                strokeWidth="1.5"
-              />
-              <rect x="47" y="84" width="18" height="6" rx="2.5" fill="#4E5A75" />
-              <path
-                d="M44 92h24l-2.5 6.5H46.5L44 92Zm4.5 8.5h15l-2.2 24.5c-.3 2.3-2.2 4-4.5 4h-1.6c-2.3 0-4.2-1.7-4.5-4l-2.2-24.5Z"
-                fill="url(#mobileImplantGrad)"
-              />
-              <path
-                d="M47 104h18M48 110h16M49 116h14M50 122h12"
-                stroke="#E4E9FF"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-            </svg>
-            <p className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
-              5-Axis Ceramic Crown · Guided Titanium Fit
-            </p>
-            <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
-              4.9★ · 4,200+ smiles restored
-            </p>
-          </div>
+        {/* Mobile/Tablet Hero Landing Stage (< lg) — Strictly centered frosted arch & reticle rings behind ToothCanvas z-[1] */}
+        <div
+          data-mobile-hero-stage
+          className="lg:hidden relative z-0 mx-auto mt-3 mb-1.5 w-full max-w-[340px] h-[248px] sm:h-[300px] flex items-center justify-center"
+        >
+          <div
+            aria-hidden="true"
+            className="absolute left-1/2 top-0 -translate-x-1/2 w-[210px] sm:w-[240px] h-full rounded-t-full rounded-b-[36px] bg-gradient-to-b from-[#E6ECFF]/90 via-[#F2F5FF]/70 to-transparent border-t border-x border-[#5B73F5]/[0.11]"
+          />
+
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 280 280"
+            fill="none"
+            className="absolute left-1/2 top-[30%] -translate-x-1/2 -translate-y-1/2 pointer-events-none w-[184px] sm:w-[216px] h-auto"
+          >
+            <circle
+              cx="140"
+              cy="140"
+              r="126"
+              stroke="rgba(91,115,245,0.10)"
+              strokeWidth="1"
+              strokeDasharray="4 6"
+            />
+            <circle
+              cx="140"
+              cy="140"
+              r="98"
+              stroke="rgba(91,115,245,0.12)"
+              strokeWidth="1"
+            />
+            <circle
+              cx="140"
+              cy="140"
+              r="70"
+              stroke="rgba(91,115,245,0.12)"
+              strokeWidth="1"
+            />
+          </svg>
+        </div>
+
+        {/* Dedicated centered spec pill row directly below the mobile arch */}
+        <div className="lg:hidden relative z-20 flex items-center justify-center gap-2 mt-2 mb-4">
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono-tech text-[10.5px] text-[var(--ink-secondary)] bg-white/85 backdrop-blur-sm border border-[var(--border-subtle)] px-3 py-1 rounded-full shadow-[0_4px_14px_-6px_rgba(14,21,37,0.08)]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" aria-hidden="true" />
+            <span>5-Axis Ceramic</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono-tech text-[10.5px] text-[var(--ink-secondary)] bg-white/85 backdrop-blur-sm border border-[var(--border-subtle)] px-3 py-1 rounded-full shadow-[0_4px_14px_-6px_rgba(14,21,37,0.08)]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" aria-hidden="true" />
+            <span>Titanium Fit</span>
+          </span>
         </div>
       </div>
 

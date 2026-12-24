@@ -1,6 +1,9 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MoveHorizontal, Sparkles } from 'lucide-react';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export interface BeforeAfterSliderProps {
   beforeSrc: string;
@@ -9,6 +12,9 @@ export interface BeforeAfterSliderProps {
   afterAlt: string;
   simulateComparison?: boolean;
   initialPosition?: number;
+  inspectEnabled?: boolean;
+  enableAutoHint?: boolean;
+  onAutoHintPlayed?: () => void;
 }
 
 function clampPercentage(value: number): number {
@@ -22,6 +28,9 @@ export function BeforeAfterSlider({
   afterAlt,
   simulateComparison = false,
   initialPosition = 50,
+  inspectEnabled = false,
+  enableAutoHint = false,
+  onAutoHintPlayed,
 }: BeforeAfterSliderProps) {
   const [position, setPosition] = useState<number>(clampPercentage(initialPosition));
   const [isDragging, setIsDragging] = useState(false);
@@ -29,7 +38,101 @@ export function BeforeAfterSlider({
   const [afterFailed, setAfterFailed] = useState(false);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const hintTlRef = useRef<gsap.core.Timeline | null>(null);
+  const userInteractedRef = useRef(false);
+  const onAutoHintPlayedRef = useRef(onAutoHintPlayed);
+  useEffect(() => {
+    onAutoHintPlayedRef.current = onAutoHintPlayed;
+  }, [onAutoHintPlayed]);
+
   const shouldGradeBefore = simulateComparison || beforeSrc === afterSrc;
+
+  const cancelAutoHint = useCallback(() => {
+    userInteractedRef.current = true;
+    if (hintTlRef.current) {
+      hintTlRef.current.kill();
+      hintTlRef.current = null;
+      onAutoHintPlayedRef.current?.();
+    }
+  }, []);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !enableAutoHint) {
+      return;
+    }
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      return;
+    }
+
+    const st = ScrollTrigger.create({
+      trigger: container,
+      start: 'top 70%',
+      once: true,
+      onEnter: () => {
+        if (userInteractedRef.current) {
+          return;
+        }
+        const proxy = { val: clampPercentage(initialPosition) };
+        const tl = gsap.timeline({
+          onComplete: () => {
+            hintTlRef.current = null;
+            onAutoHintPlayedRef.current?.();
+          },
+        });
+        tl.to(proxy, {
+          val: 38,
+          duration: 0.65,
+          ease: 'power2.inOut',
+          onUpdate: () => setPosition(proxy.val),
+        }).to(proxy, {
+          val: 50,
+          duration: 0.65,
+          ease: 'power2.inOut',
+          onUpdate: () => setPosition(proxy.val),
+        });
+        hintTlRef.current = tl;
+      },
+    });
+
+    return () => {
+      st.kill();
+      if (hintTlRef.current) {
+        hintTlRef.current.kill();
+        hintTlRef.current = null;
+      }
+    };
+  }, [enableAutoHint, initialPosition]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || inspectEnabled) {
+      return;
+    }
+    container.style.setProperty('--ox', '50%');
+    container.style.setProperty('--oy', '50%');
+  }, [inspectEnabled]);
+
+  const updateOriginFromPointer = useCallback((clientX: number, clientY: number) => {
+    const container = containerRef.current;
+    if (!container) {
+      return;
+    }
+    const rect = container.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      return;
+    }
+    const ox = clampPercentage(((clientX - rect.left) / rect.width) * 100);
+    const oy = clampPercentage(((clientY - rect.top) / rect.height) * 100);
+    container.style.setProperty('--ox', `${ox.toFixed(2)}%`);
+    container.style.setProperty('--oy', `${oy.toFixed(2)}%`);
+  }, []);
 
   const updateFromClientX = useCallback((clientX: number) => {
     const container = containerRef.current;
@@ -48,12 +151,19 @@ export function BeforeAfterSlider({
     if (event.button !== 0 && event.pointerType === 'mouse') {
       return;
     }
+    cancelAutoHint();
     event.currentTarget.setPointerCapture(event.pointerId);
     setIsDragging(true);
     updateFromClientX(event.clientX);
+    if (inspectEnabled && event.pointerType === 'mouse') {
+      updateOriginFromPointer(event.clientX, event.clientY);
+    }
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (inspectEnabled && event.pointerType === 'mouse') {
+      updateOriginFromPointer(event.clientX, event.clientY);
+    }
     if (!isDragging) {
       return;
     }
@@ -70,28 +180,45 @@ export function BeforeAfterSlider({
     setIsDragging(false);
   };
 
+  const handlePointerLeave = () => {
+    if (inspectEnabled && containerRef.current) {
+      containerRef.current.style.setProperty('--ox', '50%');
+      containerRef.current.style.setProperty('--oy', '50%');
+    }
+  };
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const step = event.shiftKey ? 15 : 5;
     switch (event.key) {
       case 'ArrowLeft':
         event.preventDefault();
+        cancelAutoHint();
         setPosition((prev) => clampPercentage(prev - step));
         break;
       case 'ArrowRight':
         event.preventDefault();
+        cancelAutoHint();
         setPosition((prev) => clampPercentage(prev + step));
         break;
       case 'Home':
         event.preventDefault();
+        cancelAutoHint();
         setPosition(0);
         break;
       case 'End':
         event.preventDefault();
+        cancelAutoHint();
         setPosition(100);
         break;
       default:
         break;
     }
+  };
+
+  const zoomStyle: React.CSSProperties = {
+    transform: inspectEnabled ? 'scale(1.5)' : 'scale(1)',
+    transformOrigin: 'var(--ox, 50%) var(--oy, 50%)',
+    transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
   };
 
   return (
@@ -101,11 +228,15 @@ export function BeforeAfterSlider({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
+      onPointerLeave={handlePointerLeave}
       className="relative aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] select-none touch-pan-y cursor-ew-resize"
     >
       {/* Base Layer: AFTER */}
       {afterFailed ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#F5F7FF] to-[#E4E9FF] p-6 text-center">
+        <div
+          style={zoomStyle}
+          className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#F5F7FF] to-[#E4E9FF] p-6 text-center pointer-events-none"
+        >
           <div className="w-11 h-11 rounded-2xl bg-white text-[var(--accent)] flex items-center justify-center shadow-xs">
             <Sparkles className="w-5 h-5" />
           </div>
@@ -120,17 +251,21 @@ export function BeforeAfterSlider({
           draggable={false}
           onError={() => setAfterFailed(true)}
           onLoad={() => ScrollTrigger.refresh()}
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+          style={zoomStyle}
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none will-change-transform"
         />
       )}
 
-      {/* Clipped Top Layer: BEFORE */}
+      {/* Clipped Top Layer: BEFORE (unscaled clip-path aligns strictly with divider rule) */}
       <div
         style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
         className="absolute inset-0 pointer-events-none"
       >
         {beforeFailed ? (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#ECEFFE] to-[#DDE4FF] p-6 text-center">
+          <div
+            style={zoomStyle}
+            className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#ECEFFE] to-[#DDE4FF] p-6 text-center"
+          >
             <div className="w-11 h-11 rounded-2xl bg-white text-[var(--ink-secondary)] flex items-center justify-center shadow-xs">
               <Sparkles className="w-5 h-5" />
             </div>
@@ -145,7 +280,8 @@ export function BeforeAfterSlider({
             draggable={false}
             onError={() => setBeforeFailed(true)}
             onLoad={() => ScrollTrigger.refresh()}
-            className={`w-full h-full object-cover ${
+            style={zoomStyle}
+            className={`w-full h-full object-cover will-change-transform ${
               shouldGradeBefore
                 ? 'saturate-[0.72] brightness-[0.94] sepia-[0.22] contrast-[0.95]'
                 : ''
@@ -178,6 +314,7 @@ export function BeforeAfterSlider({
           onKeyDown={handleKeyDown}
           onPointerDown={(event) => {
             event.stopPropagation();
+            cancelAutoHint();
             containerRef.current?.setPointerCapture(event.pointerId);
             setIsDragging(true);
           }}
