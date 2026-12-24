@@ -18,14 +18,27 @@ export interface ToothTransformPose {
 
 export const HERO_TOOTH_POSE: Readonly<ToothTransformPose> = {
   x: 0,
-  y: '-12vh',
-  scale: 0.78,
+  y: '-9vh',
+  scale: 0.88,
   rotateX: 3,
   rotateY: -5,
   rotateZ: 0,
   opacity: 1,
   glowOpacity: 1,
 };
+
+export function getHeroToothPose(): ToothTransformPose {
+  if (typeof window === 'undefined') {
+    return { ...HERO_TOOTH_POSE };
+  }
+  if (window.innerHeight <= 760) {
+    return { ...HERO_TOOTH_POSE, y: '-10vh', scale: 0.8 };
+  }
+  if (window.innerWidth >= 1280) {
+    return { ...HERO_TOOTH_POSE, y: '-9vh', scale: 0.88 };
+  }
+  return { ...HERO_TOOTH_POSE, y: '-10vh', scale: 0.82 };
+}
 
 let activeTargets: ToothStageTargets | null = null;
 const targetListeners = new Set<(targets: ToothStageTargets | null) => void>();

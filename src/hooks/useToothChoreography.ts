@@ -2,18 +2,18 @@ import { useEffect, useSyncExternalStore } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
+  getHeroToothPose,
   getToothStageTargets,
-  HERO_TOOTH_POSE,
   subscribeToothStageTargets,
 } from '../three/toothState';
-import type { ToothStageTargets, ToothTransformPose } from '../three/toothState';
+import type { ToothStageTargets } from '../three/toothState';
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface DynamicPose {
   x: () => number;
-  y: string;
-  scale: number;
+  y: string | (() => string);
+  scale: number | (() => number);
   rotateX: number;
   rotateY: number;
   rotateZ: number;
@@ -182,22 +182,23 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
 
 function applyHeroRestPose(targets: ToothStageTargets): void {
   const { assemblyEl, glowEl, implantEl, shadowEl } = targets;
+  const heroPose = getHeroToothPose();
 
   gsap.set(assemblyEl, {
-    x: HERO_TOOTH_POSE.x,
-    y: HERO_TOOTH_POSE.y,
-    scale: HERO_TOOTH_POSE.scale,
-    rotateX: HERO_TOOTH_POSE.rotateX,
-    rotateY: HERO_TOOTH_POSE.rotateY,
-    rotateZ: HERO_TOOTH_POSE.rotateZ,
-    opacity: HERO_TOOTH_POSE.opacity,
+    x: heroPose.x,
+    y: heroPose.y,
+    scale: heroPose.scale,
+    rotateX: heroPose.rotateX,
+    rotateY: heroPose.rotateY,
+    rotateZ: heroPose.rotateZ,
+    opacity: heroPose.opacity,
     force3D: true,
   });
 
   gsap.set(glowEl, {
-    x: HERO_TOOTH_POSE.x,
-    y: HERO_TOOTH_POSE.y,
-    opacity: HERO_TOOTH_POSE.glowOpacity,
+    x: heroPose.x,
+    y: heroPose.y,
+    opacity: heroPose.glowOpacity,
     force3D: true,
   });
 
@@ -214,16 +215,16 @@ function applyHeroRestPose(targets: ToothStageTargets): void {
   });
 }
 
-function toDynamicHeroPose(pose: Readonly<ToothTransformPose>): DynamicPose {
+function getDynamicHeroPose(): DynamicPose {
   return {
-    x: () => pose.x,
-    y: pose.y,
-    scale: pose.scale,
-    rotateX: pose.rotateX,
-    rotateY: pose.rotateY,
-    rotateZ: pose.rotateZ,
-    opacity: pose.opacity,
-    glowOpacity: pose.glowOpacity,
+    x: () => getHeroToothPose().x,
+    y: () => getHeroToothPose().y,
+    scale: () => getHeroToothPose().scale,
+    rotateX: getHeroToothPose().rotateX,
+    rotateY: getHeroToothPose().rotateY,
+    rotateZ: getHeroToothPose().rotateZ,
+    opacity: getHeroToothPose().opacity,
+    glowOpacity: getHeroToothPose().glowOpacity,
   };
 }
 
@@ -317,7 +318,7 @@ export function useToothChoreography(): void {
           );
         }
 
-        let prevPose: DynamicPose = toDynamicHeroPose(HERO_TOOTH_POSE);
+        let prevPose: DynamicPose = getDynamicHeroPose();
 
         WAYPOINTS.forEach((waypoint) => {
           const triggerEl = document.querySelector(waypoint.selector);

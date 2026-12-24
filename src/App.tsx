@@ -50,7 +50,12 @@ function AppShell() {
       <Navbar />
 
       <main className="relative">
-        <HeroSection />
+        <HeroSection
+          onHoldSlot={() => {
+            setSelectedTreatment('General Checkup / Consultation');
+            scrollToSection('#book');
+          }}
+        />
         <AboutSection />
         <ServicesSection
           onBookTreatment={(treatmentName) => {

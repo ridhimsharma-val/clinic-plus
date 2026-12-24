@@ -1,17 +1,103 @@
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useLenis } from '../../hooks/useLenisGsap';
 
-export function HeroSection() {
+export interface HeroSectionProps {
+  onHoldSlot?: () => void;
+}
+
+export function HeroSection({ onHoldSlot }: HeroSectionProps) {
   const { scrollTo } = useLenis();
+
+  const handleHoldSlot = () => {
+    if (onHoldSlot) {
+      onHoldSlot();
+      return;
+    }
+    scrollTo('#book');
+  };
 
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex flex-col justify-between pt-28 pb-10 px-6 lg:px-14 bg-[radial-gradient(ellipse_at_50%_54%,#EDF1FF_0%,#F7F9FF_40%,#FFFFFF_78%)]"
+      className="relative min-h-screen flex flex-col justify-between pt-24 lg:pt-28 pb-8 lg:pb-10 px-6 lg:px-10 bg-[radial-gradient(ellipse_at_50%_54%,#EDF1FF_0%,#F7F9FF_40%,#FFFFFF_78%)]"
     >
-      <div className="max-w-[1440px] mx-auto w-full flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+      {/* Decorative Studio Arch Plinth & Precision Reticle Layer (sits at z-0 behind fixed ToothCanvas z-[1]) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden hidden lg:flex items-center justify-center"
+      >
+        <div className="relative translate-y-[-3%] w-[clamp(290px,27vw,400px)] h-[min(74vh,610px)] rounded-t-full rounded-b-[44px] bg-gradient-to-b from-[#E6ECFF]/90 via-[#F2F5FF]/70 to-transparent border-t border-x border-[#5B73F5]/[0.11] flex items-center justify-center">
+          <svg
+            viewBox="0 0 360 360"
+            fill="none"
+            className="w-[88%] h-auto -translate-y-[10%]"
+          >
+            <circle
+              cx="180"
+              cy="180"
+              r="164"
+              stroke="rgba(91,115,245,0.10)"
+              strokeWidth="1"
+              strokeDasharray="4 7"
+            />
+            <circle
+              cx="180"
+              cy="180"
+              r="128"
+              stroke="rgba(91,115,245,0.13)"
+              strokeWidth="1"
+            />
+            <circle
+              cx="180"
+              cy="180"
+              r="92"
+              stroke="rgba(91,115,245,0.13)"
+              strokeWidth="1"
+            />
+            <line
+              x1="180"
+              y1="48"
+              x2="180"
+              y2="56"
+              stroke="rgba(91,115,245,0.28)"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
+            <line
+              x1="312"
+              y1="180"
+              x2="304"
+              y2="180"
+              stroke="rgba(91,115,245,0.28)"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
+            <line
+              x1="180"
+              y1="312"
+              x2="180"
+              y2="304"
+              stroke="rgba(91,115,245,0.28)"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
+            <line
+              x1="48"
+              y1="180"
+              x2="56"
+              y2="180"
+              stroke="rgba(91,115,245,0.28)"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+      </div>
+
+      {/* Centered 3-Column Hero Frame */}
+      <div className="max-w-[1280px] mx-auto w-full my-auto grid grid-cols-1 lg:grid-cols-[1.08fr_0.96fr_0.96fr] items-center gap-6 lg:gap-4">
         {/* Left Column */}
-        <div className="lg:col-span-4 relative z-20 max-w-lg my-auto">
+        <div className="relative z-20 max-w-[440px]">
           <span className="bg-[var(--accent-soft)] text-[var(--accent-hover)] text-xs font-medium px-3.5 py-1.5 rounded-full inline-flex w-fit">
             Precision Cosmetic &amp; Implant Studio
           </span>
@@ -52,52 +138,88 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Center Lane — Kept clear for the floating 3D porcelain crown & titanium implant */}
-        <div aria-hidden="true" className="hidden lg:block lg:col-span-4" />
+        {/* Center Lane — Open landing space for fixed ToothCanvas crown + implant */}
+        <div aria-hidden="true" className="hidden lg:block min-h-[500px]" />
 
-        {/* Right Side Technical Callouts (Desktop) */}
-        <div className="relative z-20 hidden lg:flex lg:col-span-4 flex-col items-end justify-between my-auto gap-16">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/80 backdrop-blur-md border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--ink-primary)]">
+        {/* Right Column — Trust Pill, Connected Glass Callout Chips & Quick Slot Card */}
+        <div className="relative z-20 hidden lg:flex flex-col items-end justify-center gap-5 w-full">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/85 backdrop-blur-md border border-[var(--border-subtle)] px-4 py-1.5 text-xs font-medium text-[var(--ink-primary)] shadow-sm">
             <span className="text-[var(--accent)] font-semibold">4.9★</span>
             <span className="text-[var(--ink-muted)]">·</span>
             <span>4,200+ smiles restored</span>
           </div>
 
-          <div className="flex flex-col items-end gap-16 w-full max-w-[245px]">
-            <div className="flex items-center gap-3.5 w-full justify-end">
-              <div className="flex items-center shrink-0" aria-hidden="true">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-                <span className="w-8 xl:w-12 h-px bg-[var(--accent)]/35" />
-              </div>
-              <div className="text-right">
-                <p className="text-xs font-semibold text-[var(--ink-primary)]">
-                  5-Axis Ceramic Crown
-                </p>
-                <p className="font-mono-tech text-[11px] text-[var(--ink-muted)] mt-0.5">
-                  Natural Translucency
-                </p>
-              </div>
+          {/* Callout Chip 1 — Crown */}
+          <div className="flex items-center w-full justify-end -ml-2 xl:-ml-4">
+            <span
+              aria-hidden="true"
+              className="w-2 h-2 rounded-full bg-[var(--accent)] ring-4 ring-[var(--accent)]/15 shrink-0"
+            />
+            <span
+              aria-hidden="true"
+              className="flex-1 min-w-12 h-px bg-[var(--accent)]/40"
+            />
+            <div className="bg-white/85 backdrop-blur-md border border-[var(--border-subtle)] rounded-2xl px-4 py-2.5 shadow-[0_8px_24px_-12px_rgba(14,21,37,0.12)] text-left shrink-0">
+              <p className="font-display text-[13px] font-semibold text-[var(--ink-primary)] whitespace-nowrap">
+                5-Axis Ceramic Crown
+              </p>
+              <p className="font-mono-tech text-[10.5px] text-[var(--ink-muted)] whitespace-nowrap mt-0.5">
+                Natural Translucency
+              </p>
+            </div>
+          </div>
+
+          {/* Callout Chip 2 — Implant */}
+          <div className="flex items-center w-full justify-end -ml-6 xl:-ml-8 mr-4 xl:mr-6">
+            <span
+              aria-hidden="true"
+              className="w-2 h-2 rounded-full bg-[var(--accent)] ring-4 ring-[var(--accent)]/15 shrink-0"
+            />
+            <span
+              aria-hidden="true"
+              className="flex-1 min-w-12 h-px bg-[var(--accent)]/40"
+            />
+            <div className="bg-white/85 backdrop-blur-md border border-[var(--border-subtle)] rounded-2xl px-4 py-2.5 shadow-[0_8px_24px_-12px_rgba(14,21,37,0.12)] text-left shrink-0">
+              <p className="font-display text-[13px] font-semibold text-[var(--ink-primary)] whitespace-nowrap">
+                Guided Titanium Fit
+              </p>
+              <p className="font-mono-tech text-[10.5px] text-[var(--ink-muted)] whitespace-nowrap mt-0.5">
+                Micron Precision
+              </p>
+            </div>
+          </div>
+
+          {/* Lower-Right Quick Availability Card */}
+          <div className="mt-2 w-full max-w-[264px] bg-white/88 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--accent)]/35 rounded-2xl p-4 shadow-[0_14px_34px_-18px_rgba(14,21,37,0.14)] transition-all duration-200">
+            <div className="flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+              <span className="font-mono-tech text-[10px] tracking-[0.12em] uppercase text-[var(--ink-muted)]">
+                Next Available Slot
+              </span>
             </div>
 
-            <div className="flex items-center gap-3.5 w-full justify-end">
-              <div className="flex items-center shrink-0" aria-hidden="true">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-                <span className="w-8 xl:w-12 h-px bg-[var(--accent)]/35" />
-              </div>
-              <div className="text-right">
-                <p className="text-xs font-semibold text-[var(--ink-primary)]">
-                  Guided Titanium Fit
-                </p>
-                <p className="font-mono-tech text-[11px] text-[var(--ink-muted)] mt-0.5">
-                  Micron Precision
-                </p>
-              </div>
+            <div className="flex items-baseline justify-between gap-2 mt-2">
+              <span className="font-display text-[16px] font-bold text-[var(--ink-primary)] tabular-nums">
+                Today, 5:30 PM
+              </span>
+              <span className="text-[12.5px] text-[var(--ink-secondary)] tabular-nums">
+                From ₹500
+              </span>
             </div>
+
+            <button
+              type="button"
+              onClick={handleHoldSlot}
+              className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)] transition-colors cursor-pointer"
+            >
+              <span>Hold This Slot</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
 
         {/* Mobile/Tablet Hero Visual (< lg) */}
-        <div className="lg:hidden relative z-20 my-8">
+        <div className="lg:hidden relative z-20 my-6">
           <div className="rounded-[28px] bg-[var(--bg-ice)] border border-[var(--border-subtle)] p-6 flex flex-col items-center text-center">
             <svg
               width="112"
@@ -147,7 +269,7 @@ export function HeroSection() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="max-w-[1440px] mx-auto w-full relative z-20 flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-[var(--border-subtle)]/70">
+      <div className="max-w-[1280px] mx-auto w-full relative z-20 flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-[var(--border-subtle)]/70">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-[var(--ink-secondary)]">
           <span>Comfort First</span>
           <span className="text-[var(--ink-muted)]">·</span>

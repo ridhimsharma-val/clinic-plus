@@ -235,7 +235,7 @@ export function ToothCanvas() {
           {/* Coaxial Surgical Titanium Implant + Contact Shadow (pulled out of layout flow) */}
           <div
             ref={implantScrollRef}
-            className="absolute top-[calc(100%+12px)] left-1/2 -translate-x-1/2 w-[44%] flex flex-col items-center will-change-transform"
+            className="absolute top-[calc(100%-6px)] left-1/2 -translate-x-1/2 w-[44%] flex flex-col items-center will-change-transform"
           >
             <div
               ref={implantParallaxRef}
@@ -258,7 +258,7 @@ export function ToothCanvas() {
 
             <div
               ref={shadowRef}
-              className="absolute top-[calc(100%+10px)] left-1/2 -translate-x-1/2 w-[150%] h-[22px] rounded-full bg-[radial-gradient(ellipse,rgba(43,59,107,0.16)_0%,transparent_72%)] blur-sm will-change-transform"
+              className="absolute top-[calc(100%+4px)] left-1/2 -translate-x-1/2 w-[150%] h-[22px] rounded-full bg-[radial-gradient(ellipse,rgba(43,59,107,0.16)_0%,transparent_72%)] blur-sm will-change-transform"
             />
           </div>
         </div>
