@@ -12,7 +12,7 @@ export interface ToothMotionState {
 
 export const HERO_TOOTH_STATE: Readonly<ToothMotionState> = {
   targetX: 0,
-  targetY: -0.02,
+  targetY: 0.1,
   scale: 1.0,
   rotX: 0.22,
   rotY: -0.45,

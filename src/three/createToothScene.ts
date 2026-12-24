@@ -49,8 +49,9 @@ function computeResponsiveLaneScale(viewportWidth: number): number {
 }
 
 /**
- * Custom dark studio reflection environment baked via PMREMGenerator.
- * Enclosing #161D2F box + 4 bright studio strips provide crisp chrome contrast.
+ * Brighter custom studio reflection environment baked via PMREMGenerator.
+ * #3E4A66 enclosure preserves crisp thread-valley contrast while 5 studio cards
+ * keep the porcelain crown luminous and surgical titanium bright.
  */
 function buildCustomDarkStudioEnv(pmremGenerator: THREE.PMREMGenerator): THREE.WebGLRenderTarget {
   const envScene = new THREE.Scene();
@@ -58,7 +59,7 @@ function buildCustomDarkStudioEnv(pmremGenerator: THREE.PMREMGenerator): THREE.W
   const enclosure = new THREE.Mesh(
     new THREE.BoxGeometry(16, 16, 16),
     new THREE.MeshBasicMaterial({
-      color: '#161D2F',
+      color: '#3E4A66',
       side: THREE.BackSide,
     }),
   );
@@ -104,13 +105,25 @@ function buildCustomDarkStudioEnv(pmremGenerator: THREE.PMREMGenerator): THREE.W
   const fillCard = new THREE.Mesh(
     new THREE.PlaneGeometry(5.6, 4.0),
     new THREE.MeshBasicMaterial({
-      color: new THREE.Color('#C5CEE4').multiplyScalar(1.15),
+      color: new THREE.Color('#C5CEE4').multiplyScalar(1.2),
       side: THREE.DoubleSide,
     }),
   );
   fillCard.position.set(5, -3.2, 3.2);
   fillCard.lookAt(0, 0, 0);
   envScene.add(fillCard);
+
+  // 5. Wide soft white front-left bounce card (#F0F4FF) for pearl-slate left flank
+  const frontLeftBounce = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.5, 6.5),
+    new THREE.MeshBasicMaterial({
+      color: new THREE.Color('#F0F4FF').multiplyScalar(1.35),
+      side: THREE.DoubleSide,
+    }),
+  );
+  frontLeftBounce.position.set(-5.6, 0.6, 5.4);
+  frontLeftBounce.lookAt(0, 0, 0);
+  envScene.add(frontLeftBounce);
 
   const envRenderTarget = pmremGenerator.fromScene(envScene, 0.02);
   disposeObject3D(envScene);
@@ -129,9 +142,9 @@ function createContactShadowMesh(): {
 
   if (ctx) {
     const gradient = ctx.createRadialGradient(128, 128, 8, 128, 128, 124);
-    gradient.addColorStop(0, 'rgba(27, 37, 68, 1)');
-    gradient.addColorStop(0.45, 'rgba(27, 37, 68, 0.42)');
-    gradient.addColorStop(1, 'rgba(27, 37, 68, 0)');
+    gradient.addColorStop(0, 'rgba(58, 74, 115, 1)');
+    gradient.addColorStop(0.45, 'rgba(58, 74, 115, 0.42)');
+    gradient.addColorStop(1, 'rgba(58, 74, 115, 0)');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 256, 256);
   }
@@ -139,7 +152,7 @@ function createContactShadowMesh(): {
   const texture = new THREE.CanvasTexture(shadowCanvas);
   texture.colorSpace = THREE.SRGBColorSpace;
 
-  const baseOpacity = 0.18;
+  const baseOpacity = 0.14;
   const geometry = new THREE.PlaneGeometry(2.15, 0.78);
   const material = new THREE.MeshBasicMaterial({
     map: texture,
@@ -170,7 +183,7 @@ export function createToothScene(options: ToothSceneOptions): ToothSceneControll
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMappingExposure = 1.06;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
 
@@ -180,22 +193,26 @@ export function createToothScene(options: ToothSceneOptions): ToothSceneControll
   const envRenderTarget = buildCustomDarkStudioEnv(pmremGenerator);
   scene.environment = envRenderTarget.texture;
 
-  const hemiLight = new THREE.HemisphereLight('#E8EEFF', '#2E3A59', 0.36);
+  const hemiLight = new THREE.HemisphereLight('#F4F7FF', '#889AC2', 0.68);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight('#FFFFFF', 1.8);
+  const keyLight = new THREE.DirectionalLight('#FFFFFF', 1.75);
   keyLight.position.set(4, 6, 5);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight('#6380FF', 2.4);
-  rimLight.position.set(-5, 2, -4);
+  const rimLight = new THREE.DirectionalLight('#8CA4FF', 1.45);
+  rimLight.position.set(-5, 2.5, -3.5);
   scene.add(rimLight);
+
+  const frontFillLight = new THREE.DirectionalLight('#F2F5FF', 0.55);
+  frontFillLight.position.set(0, 1, 6);
+  scene.add(frontFillLight);
 
   let viewportWidth = Math.max(canvas.clientWidth || window.innerWidth, 1);
   let viewportHeight = Math.max(canvas.clientHeight || window.innerHeight, 1);
 
   const camera = new THREE.PerspectiveCamera(32, viewportWidth / viewportHeight, 0.1, 40);
-  camera.position.set(0, 0.2, 8.2);
+  camera.position.set(0, 0.2, 9.4);
   renderer.setSize(viewportWidth, viewportHeight, false);
 
   const toothPivot = new THREE.Group();

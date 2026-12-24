@@ -42,18 +42,18 @@ function createSquircleCrownGeometry(): THREE.BufferGeometry {
       -1 / 3,
     );
 
-    // Smoothly transition from circular collar (t < 0.25) to squircle crown body
-    const sqBlend = smoothstep(0.18, 0.4, t);
+    // Smoothly blend from pure circle (1.0) at t -> 0 across the lower skirt (t < 0.30) into squircle body
+    const sqBlend = smoothstep(0.24, 0.48, t);
     const angularScale = THREE.MathUtils.lerp(1.0, sq, sqBlend);
 
-    // Width profile: ~0.45 collar at bottom (t < 0.25), taut ~0.70–0.74 mid-crown
+    // Width profile: ~0.45 circular collar at bottom (t < 0.30), taut ~0.70–0.74 mid-crown
     let radialScale: number;
-    if (t < 0.25) {
-      const collarT = smoothstep(0.02, 0.25, t);
-      radialScale = THREE.MathUtils.lerp(0.56, 0.54, collarT);
+    if (t < 0.3) {
+      const collarT = smoothstep(0.02, 0.3, t);
+      radialScale = THREE.MathUtils.lerp(0.55, 0.56, collarT);
     } else if (t < 0.72) {
-      const midT = smoothstep(0.25, 0.72, t);
-      radialScale = THREE.MathUtils.lerp(0.54, 0.76, midT);
+      const midT = smoothstep(0.3, 0.72, t);
+      radialScale = THREE.MathUtils.lerp(0.56, 0.76, midT);
     } else {
       const topT = smoothstep(0.72, 0.98, t);
       radialScale = THREE.MathUtils.lerp(0.76, 0.88, topT);
@@ -177,42 +177,42 @@ export function buildProceduralTooth(): ProceduralToothRig {
   root.name = 'proceduralToothV2';
 
   const enamelMaterial = new THREE.MeshPhysicalMaterial({
-    color: '#CBD4E8',
-    roughness: 0.16,
+    color: '#E3E9F6',
+    roughness: 0.14,
     metalness: 0,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.06,
+    clearcoatRoughness: 0.05,
     ior: 1.56,
-    sheen: 0.5,
+    sheen: 0.42,
     sheenRoughness: 0.3,
-    sheenColor: '#89A3FF',
+    sheenColor: '#B6C7FF',
     transparent: true,
     opacity: 1,
   });
 
   const collarMaterial = new THREE.MeshStandardMaterial({
-    color: '#222B3F',
+    color: '#4E5A75',
     metalness: 0.88,
-    roughness: 0.28,
+    roughness: 0.24,
     envMapIntensity: 1.3,
     transparent: true,
     opacity: 1,
   });
 
   const abutmentMaterial = new THREE.MeshStandardMaterial({
-    color: '#64708C',
+    color: '#AAB6CE',
     metalness: 0.94,
-    roughness: 0.2,
+    roughness: 0.17,
     envMapIntensity: 1.35,
     transparent: true,
     opacity: 1,
   });
 
   const screwMaterial = new THREE.MeshStandardMaterial({
-    color: '#465169',
-    metalness: 0.96,
-    roughness: 0.22,
-    envMapIntensity: 1.5,
+    color: '#8C98B3',
+    metalness: 0.95,
+    roughness: 0.19,
+    envMapIntensity: 1.4,
     transparent: true,
     opacity: 1,
   });
