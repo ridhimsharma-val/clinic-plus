@@ -6,7 +6,7 @@ export interface ToothStageTargets {
 }
 
 export interface ToothTransformPose {
-  x: string;
+  x: number;
   y: string;
   scale: number;
   rotateX: number;
@@ -17,11 +17,11 @@ export interface ToothTransformPose {
 }
 
 export const HERO_TOOTH_POSE: Readonly<ToothTransformPose> = {
-  x: '0vw',
-  y: '-2.5vh',
-  scale: 1.0,
-  rotateX: 4,
-  rotateY: -6,
+  x: 0,
+  y: '-12vh',
+  scale: 0.78,
+  rotateX: 3,
+  rotateY: -5,
   rotateZ: 0,
   opacity: 1,
   glowOpacity: 1,

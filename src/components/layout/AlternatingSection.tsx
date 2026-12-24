@@ -43,9 +43,9 @@ export function AlternatingSection({
 
     const fromClip =
       toothSide === 'left'
-        ? 'inset(0% 100% 0% 0% round 28px)'
-        : 'inset(0% 0% 0% 100% round 28px)';
-    const fromX = toothSide === 'left' ? -24 : 24;
+        ? 'inset(0% 18% 0% 0% round 28px)'
+        : 'inset(0% 0% 0% 18% round 28px)';
+    const fromX = toothSide === 'left' ? -16 : 16;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -59,11 +59,11 @@ export function AlternatingSection({
           clipPath: 'inset(0% 0% 0% 0% round 28px)',
           x: 0,
           opacity: 1,
-          duration: 0.85,
+          duration: 0.55,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: sectionEl,
-            start: 'top 76%',
+            start: 'top 82%',
             toggleActions: 'play none none reverse',
           },
         },
@@ -82,12 +82,15 @@ export function AlternatingSection({
     <section
       ref={sectionRef}
       id={id}
-      className={`relative min-h-[86vh] py-20 lg:py-28 flex items-center px-6 lg:px-14 max-w-[1440px] mx-auto w-full ${className}`}
+      className={`relative min-h-[68vh] lg:min-h-[76vh] py-12 lg:py-16 flex items-center px-6 lg:px-10 max-w-[1440px] mx-auto w-full ${className}`}
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center w-full">
-        {/* Tooth Lane (open air on desktop with bottom-anchored mono label; compact divider pill on mobile) */}
-        <div className={`lg:col-span-4 self-stretch flex flex-col ${laneOrderClass}`}>
-          <div className="hidden lg:flex flex-col flex-1 justify-end self-end w-full mt-auto pt-80 lg:pt-[28rem] relative z-20">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-center w-full">
+        {/* Tooth Lane (exact DOM target for dynamic lane centering; bottom-center mono label) */}
+        <div
+          data-tooth-lane
+          className={`lg:col-span-4 self-stretch flex flex-col ${laneOrderClass}`}
+        >
+          <div className="hidden lg:flex flex-1 flex-col justify-end items-center text-center self-end w-full mt-auto pb-2 relative z-20">
             <p className="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[var(--ink-muted)] tabular-nums">
               {indexLabel} · {laneTag}
             </p>

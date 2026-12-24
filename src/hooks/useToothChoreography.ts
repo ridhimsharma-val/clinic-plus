@@ -10,12 +10,31 @@ import type { ToothStageTargets, ToothTransformPose } from '../three/toothState'
 
 gsap.registerPlugin(ScrollTrigger);
 
+interface DynamicPose {
+  x: () => number;
+  y: string;
+  scale: number;
+  rotateX: number;
+  rotateY: number;
+  rotateZ: number;
+  opacity: number;
+  glowOpacity: number;
+}
+
 interface ChoreographyWaypoint {
   selector: string;
   start: string;
   end: string;
-  isSideLane?: boolean;
-  pose: ToothTransformPose;
+  pose: DynamicPose;
+}
+
+function getLaneX(sectionId: string, cardNudgePx = 0): number {
+  const lane = document.querySelector(`#${sectionId} [data-tooth-lane]`);
+  if (!lane) {
+    return 0;
+  }
+  const rect = lane.getBoundingClientRect();
+  return rect.left + rect.width / 2 - window.innerWidth / 2 + cardNudgePx;
 }
 
 const WAYPOINTS: ChoreographyWaypoint[] = [
@@ -23,14 +42,13 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     selector: '#about',
     start: 'top 90%',
     end: 'top 38%',
-    isSideLane: true,
     pose: {
-      x: '-32vw',
-      y: '-2vh',
-      scale: 0.87,
-      rotateZ: 7,
-      rotateY: 14,
-      rotateX: 3,
+      x: () => getLaneX('about', 14),
+      y: '0vh',
+      scale: 1.0,
+      rotateZ: 5,
+      rotateY: 10,
+      rotateX: 2,
       opacity: 1,
       glowOpacity: 0.92,
     },
@@ -39,14 +57,13 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     selector: '#services',
     start: 'top 88%',
     end: 'top 36%',
-    isSideLane: true,
     pose: {
-      x: '32vw',
-      y: '-2vh',
-      scale: 0.86,
-      rotateZ: -7,
-      rotateY: -14,
-      rotateX: 4,
+      x: () => getLaneX('services', -14),
+      y: '0vh',
+      scale: 1.0,
+      rotateZ: -5,
+      rotateY: -10,
+      rotateX: 2,
       opacity: 1,
       glowOpacity: 0.92,
     },
@@ -55,14 +72,13 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     selector: '#technology',
     start: 'top 88%',
     end: 'top 36%',
-    isSideLane: true,
     pose: {
-      x: '-32vw',
-      y: '-2vh',
-      scale: 0.89,
-      rotateZ: 6,
-      rotateY: 12,
-      rotateX: 6,
+      x: () => getLaneX('technology', 14),
+      y: '0vh',
+      scale: 1.0,
+      rotateZ: 5,
+      rotateY: 10,
+      rotateX: 2,
       opacity: 1,
       glowOpacity: 1.0,
     },
@@ -71,13 +87,12 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     selector: '#process',
     start: 'top 88%',
     end: 'top 36%',
-    isSideLane: true,
     pose: {
-      x: '32vw',
-      y: '-2vh',
-      scale: 0.86,
-      rotateZ: -6,
-      rotateY: -12,
+      x: () => getLaneX('process', -14),
+      y: '0vh',
+      scale: 1.0,
+      rotateZ: -5,
+      rotateY: -10,
       rotateX: 2,
       opacity: 1,
       glowOpacity: 0.9,
@@ -87,11 +102,11 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     // Fade cleanly to 0 BEFORE crown touches the top border of #results
     selector: '#results',
     start: 'top 96%',
-    end: 'top 70%',
+    end: 'top 72%',
     pose: {
-      x: '0vw',
-      y: '-2vh',
-      scale: 0.68,
+      x: () => 0,
+      y: '0vh',
+      scale: 0.72,
       rotateZ: 0,
       rotateY: 0,
       rotateX: 0,
@@ -104,14 +119,13 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     selector: '#team',
     start: 'top 34%',
     end: 'top 14%',
-    isSideLane: true,
     pose: {
-      x: '-32vw',
-      y: '-2vh',
-      scale: 0.86,
-      rotateZ: 6,
-      rotateY: 14,
-      rotateX: 3,
+      x: () => getLaneX('team', 14),
+      y: '0vh',
+      scale: 1.0,
+      rotateZ: 5,
+      rotateY: 10,
+      rotateX: 2,
       opacity: 1,
       glowOpacity: 0.92,
     },
@@ -120,11 +134,11 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     // Fade cleanly to 0 BEFORE crown touches the top edge of #stories dark band
     selector: '#stories',
     start: 'top 96%',
-    end: 'top 70%',
+    end: 'top 72%',
     pose: {
-      x: '0vw',
-      y: '-2vh',
-      scale: 0.68,
+      x: () => 0,
+      y: '0vh',
+      scale: 0.72,
       rotateZ: 0,
       rotateY: 0,
       rotateX: 0,
@@ -137,14 +151,13 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     selector: '#plans-faq',
     start: 'top 34%',
     end: 'top 14%',
-    isSideLane: true,
     pose: {
-      x: '32vw',
-      y: '-2vh',
-      scale: 0.86,
-      rotateZ: -6,
-      rotateY: -14,
-      rotateX: 3,
+      x: () => getLaneX('plans-faq', -14),
+      y: '0vh',
+      scale: 1.0,
+      rotateZ: -5,
+      rotateY: -10,
+      rotateX: 2,
       opacity: 1,
       glowOpacity: 0.92,
     },
@@ -153,11 +166,11 @@ const WAYPOINTS: ChoreographyWaypoint[] = [
     // Fade smoothly out before entering #book
     selector: '#book',
     start: 'top 96%',
-    end: 'top 70%',
+    end: 'top 72%',
     pose: {
-      x: '0vw',
-      y: '-2vh',
-      scale: 0.7,
+      x: () => 0,
+      y: '0vh',
+      scale: 0.72,
       rotateZ: 0,
       rotateY: 0,
       rotateX: 0,
@@ -201,153 +214,17 @@ function applyHeroRestPose(targets: ToothStageTargets): void {
   });
 }
 
-function setupScrollChoreography(
-  targets: ToothStageTargets,
-  sideLaneScaleMultiplier: number,
-  prefersReducedMotion: boolean,
-): void {
-  applyHeroRestPose(targets);
-
-  const heroEl = document.querySelector('#hero');
-
-  if (prefersReducedMotion) {
-    if (heroEl) {
-      gsap.fromTo(
-        [targets.assemblyEl, targets.glowEl],
-        { opacity: 1 },
-        {
-          opacity: 0,
-          ease: 'none',
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: heroEl,
-            start: 'top top',
-            end: 'bottom 70%',
-            scrub: 0.4,
-            invalidateOnRefresh: true,
-            onLeaveBack: () => applyHeroRestPose(targets),
-          },
-        },
-      );
-    }
-    return;
-  }
-
-  // Fast implant + contact shadow exit leaving #hero
-  if (heroEl) {
-    gsap.fromTo(
-      targets.implantEl,
-      { y: '0vh', scale: 1, opacity: 1 },
-      {
-        y: '14vh',
-        scale: 0.86,
-        opacity: 0,
-        ease: 'none',
-        immediateRender: false,
-        force3D: true,
-        scrollTrigger: {
-          trigger: heroEl,
-          start: 'top top',
-          end: 'bottom 72%',
-          scrub: 0.5,
-          invalidateOnRefresh: true,
-          onLeaveBack: () => applyHeroRestPose(targets),
-        },
-      },
-    );
-
-    gsap.fromTo(
-      targets.shadowEl,
-      { opacity: 1 },
-      {
-        opacity: 0,
-        ease: 'none',
-        immediateRender: false,
-        scrollTrigger: {
-          trigger: heroEl,
-          start: 'top top',
-          end: 'bottom 72%',
-          scrub: 0.5,
-          invalidateOnRefresh: true,
-        },
-      },
-    );
-  }
-
-  let prevPose: ToothTransformPose = { ...HERO_TOOTH_POSE };
-
-  WAYPOINTS.forEach((waypoint) => {
-    const triggerEl = document.querySelector(waypoint.selector);
-    if (!triggerEl) {
-      return;
-    }
-
-    const fromPose = { ...prevPose };
-    const toPose: ToothTransformPose = {
-      ...waypoint.pose,
-      scale: waypoint.isSideLane
-        ? Number((waypoint.pose.scale * sideLaneScaleMultiplier).toFixed(3))
-        : waypoint.pose.scale,
-    };
-
-    gsap.fromTo(
-      targets.assemblyEl,
-      {
-        x: fromPose.x,
-        y: fromPose.y,
-        scale: fromPose.scale,
-        rotateX: fromPose.rotateX,
-        rotateY: fromPose.rotateY,
-        rotateZ: fromPose.rotateZ,
-        opacity: fromPose.opacity,
-      },
-      {
-        x: toPose.x,
-        y: toPose.y,
-        scale: toPose.scale,
-        rotateX: toPose.rotateX,
-        rotateY: toPose.rotateY,
-        rotateZ: toPose.rotateZ,
-        opacity: toPose.opacity,
-        ease: 'none',
-        immediateRender: false,
-        force3D: true,
-        scrollTrigger: {
-          trigger: triggerEl,
-          start: waypoint.start,
-          end: waypoint.end,
-          scrub: 0.5,
-          invalidateOnRefresh: true,
-        },
-      },
-    );
-
-    gsap.fromTo(
-      targets.glowEl,
-      {
-        x: fromPose.x,
-        y: fromPose.y,
-        opacity: fromPose.glowOpacity,
-      },
-      {
-        x: toPose.x,
-        y: toPose.y,
-        opacity: toPose.glowOpacity,
-        ease: 'none',
-        immediateRender: false,
-        force3D: true,
-        scrollTrigger: {
-          trigger: triggerEl,
-          start: waypoint.start,
-          end: waypoint.end,
-          scrub: 0.5,
-          invalidateOnRefresh: true,
-        },
-      },
-    );
-
-    prevPose = toPose;
-  });
+function toDynamicHeroPose(pose: Readonly<ToothTransformPose>): DynamicPose {
+  return {
+    x: () => pose.x,
+    y: pose.y,
+    scale: pose.scale,
+    rotateX: pose.rotateX,
+    rotateY: pose.rotateY,
+    rotateZ: pose.rotateZ,
+    opacity: pose.opacity,
+    glowOpacity: pose.glowOpacity,
+  };
 }
 
 export function useToothChoreography(): void {
@@ -371,12 +248,144 @@ export function useToothChoreography(): void {
     const mm = gsap.matchMedia();
 
     const ctx = gsap.context(() => {
-      mm.add('(min-width: 1280px)', () => {
-        setupScrollChoreography(targets, 1.0, prefersReducedMotion);
-      });
+      mm.add('(min-width: 1024px)', () => {
+        applyHeroRestPose(targets);
 
-      mm.add('(min-width: 1024px) and (max-width: 1279px)', () => {
-        setupScrollChoreography(targets, 0.92, prefersReducedMotion);
+        const heroEl = document.querySelector('#hero');
+
+        if (prefersReducedMotion) {
+          if (heroEl) {
+            gsap.fromTo(
+              [targets.assemblyEl, targets.glowEl],
+              { opacity: 1 },
+              {
+                opacity: 0,
+                ease: 'none',
+                immediateRender: false,
+                scrollTrigger: {
+                  trigger: heroEl,
+                  start: 'top top',
+                  end: 'bottom 70%',
+                  scrub: 0.4,
+                  invalidateOnRefresh: true,
+                  onLeaveBack: () => applyHeroRestPose(targets),
+                },
+              },
+            );
+          }
+          return;
+        }
+
+        // Fast implant + contact shadow exit leaving #hero
+        if (heroEl) {
+          gsap.fromTo(
+            targets.implantEl,
+            { y: '0vh', scale: 1, opacity: 1 },
+            {
+              y: '10vh',
+              scale: 0.86,
+              opacity: 0,
+              ease: 'none',
+              immediateRender: false,
+              force3D: true,
+              scrollTrigger: {
+                trigger: heroEl,
+                start: 'top top',
+                end: 'bottom 72%',
+                scrub: 0.45,
+                invalidateOnRefresh: true,
+                onLeaveBack: () => applyHeroRestPose(targets),
+              },
+            },
+          );
+
+          gsap.fromTo(
+            targets.shadowEl,
+            { opacity: 1 },
+            {
+              opacity: 0,
+              ease: 'none',
+              immediateRender: false,
+              scrollTrigger: {
+                trigger: heroEl,
+                start: 'top top',
+                end: 'bottom 72%',
+                scrub: 0.45,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        }
+
+        let prevPose: DynamicPose = toDynamicHeroPose(HERO_TOOTH_POSE);
+
+        WAYPOINTS.forEach((waypoint) => {
+          const triggerEl = document.querySelector(waypoint.selector);
+          if (!triggerEl) {
+            return;
+          }
+
+          const fromPose = prevPose;
+          const toPose = waypoint.pose;
+
+          gsap.fromTo(
+            targets.assemblyEl,
+            {
+              x: fromPose.x,
+              y: fromPose.y,
+              scale: fromPose.scale,
+              rotateX: fromPose.rotateX,
+              rotateY: fromPose.rotateY,
+              rotateZ: fromPose.rotateZ,
+              opacity: fromPose.opacity,
+            },
+            {
+              x: toPose.x,
+              y: toPose.y,
+              scale: toPose.scale,
+              rotateX: toPose.rotateX,
+              rotateY: toPose.rotateY,
+              rotateZ: toPose.rotateZ,
+              opacity: toPose.opacity,
+              ease: 'none',
+              immediateRender: false,
+              force3D: true,
+              scrollTrigger: {
+                trigger: triggerEl,
+                start: waypoint.start,
+                end: waypoint.end,
+                scrub: 0.45,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+
+          gsap.fromTo(
+            targets.glowEl,
+            {
+              x: fromPose.x,
+              y: fromPose.y,
+              opacity: fromPose.glowOpacity,
+            },
+            {
+              x: toPose.x,
+              y: toPose.y,
+              opacity: toPose.glowOpacity,
+              ease: 'none',
+              immediateRender: false,
+              force3D: true,
+              scrollTrigger: {
+                trigger: triggerEl,
+                start: waypoint.start,
+                end: waypoint.end,
+                scrub: 0.45,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+
+          prevPose = toPose;
+        });
       });
     });
 
