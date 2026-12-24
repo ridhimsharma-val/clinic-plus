@@ -202,9 +202,12 @@ export function useToothChoreography(): void {
               scrollTrigger: {
                 trigger: heroEl,
                 start: 'top top',
-                end: 'bottom 70%',
+                end: 'bottom 72%',
                 scrub: 0.5,
                 invalidateOnRefresh: true,
+                onLeaveBack: () => {
+                  resetToothState();
+                },
               },
             },
           );
