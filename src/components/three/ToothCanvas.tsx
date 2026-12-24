@@ -1,6 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { createToothScene } from '../../three/createToothScene';
-import { useLenis } from '../../hooks/useLenisGsap';
 
 const DESKTOP_QUERY = '(min-width: 1024px)';
 
@@ -25,14 +24,13 @@ function getDesktopServerSnapshot(): boolean {
 }
 
 export interface ToothCanvasProps {
-  /** Override the >=1024px desktop gate and show the airy test stage backdrop. */
+  /** Override the >=1024px desktop gate and show the ice-periwinkle stage wash. */
   forceVisible?: boolean;
 }
 
 export function ToothCanvas({ forceVisible = false }: ToothCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const glowRef = useRef<HTMLDivElement | null>(null);
-  const { reducedMotion } = useLenis();
   const isDesktop = useSyncExternalStore(
     subscribeDesktop,
     getDesktopSnapshot,
@@ -54,13 +52,12 @@ export function ToothCanvas({ forceVisible = false }: ToothCanvasProps) {
     const controller = createToothScene({
       canvas,
       glowElement: glowRef.current,
-      reducedMotion,
     });
 
     return () => {
       controller.dispose();
     };
-  }, [shouldMount, reducedMotion]);
+  }, [shouldMount]);
 
   if (!shouldMount) {
     return null;
@@ -71,7 +68,7 @@ export function ToothCanvas({ forceVisible = false }: ToothCanvasProps) {
       aria-hidden="true"
       className={`fixed inset-0 z-10 pointer-events-none overflow-hidden ${
         forceVisible
-          ? 'block bg-[radial-gradient(ellipse_at_50%_55%,#E2E8FF_0%,#F2F5FF_38%,#FFFFFF_75%)]'
+          ? 'block bg-[radial-gradient(ellipse_at_50%_52%,#DCE4FF_0%,#EEF2FF_42%,#FFFFFF_78%)]'
           : 'hidden lg:block'
       }`}
     >

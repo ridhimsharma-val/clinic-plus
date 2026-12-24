@@ -6,7 +6,6 @@ import { HERO_TOOTH_STATE, toothState } from './toothState';
 export interface ToothSceneOptions {
   canvas: HTMLCanvasElement;
   glowElement: HTMLElement | null;
-  reducedMotion?: boolean;
 }
 
 export interface ToothSceneController {
@@ -50,63 +49,66 @@ function computeResponsiveLaneScale(viewportWidth: number): number {
 }
 
 /**
- * Dark-card studio reflection environment baked once via PMREMGenerator.
- * Dark #1A2133 walls give chrome screw valleys real contrast while 4 studio cards
- * draw crisp specular ribbons across the clearcoat enamel and titanium bevels.
+ * Custom dark studio reflection environment baked via PMREMGenerator.
+ * Enclosing #161D2F box + 4 bright studio strips provide crisp chrome contrast.
  */
-function buildDarkCardStudioEnvironment(
-  pmremGenerator: THREE.PMREMGenerator,
-): THREE.WebGLRenderTarget {
+function buildCustomDarkStudioEnv(pmremGenerator: THREE.PMREMGenerator): THREE.WebGLRenderTarget {
   const envScene = new THREE.Scene();
 
-  const cubeGeo = new THREE.BoxGeometry(16, 16, 16);
-  const cubeMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color('#1A2133'),
-    side: THREE.BackSide,
-  });
-  envScene.add(new THREE.Mesh(cubeGeo, cubeMat));
+  const enclosure = new THREE.Mesh(
+    new THREE.BoxGeometry(16, 16, 16),
+    new THREE.MeshBasicMaterial({
+      color: '#161D2F',
+      side: THREE.BackSide,
+    }),
+  );
+  envScene.add(enclosure);
 
-  // 1. Overhead thin white specular ribbon (y = 7)
-  const overheadGeo = new THREE.PlaneGeometry(8.5, 1.4);
-  const overheadMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color('#FFFFFF').multiplyScalar(2.4),
-    side: THREE.DoubleSide,
-  });
-  const overheadCard = new THREE.Mesh(overheadGeo, overheadMat);
-  overheadCard.position.set(0, 7, 0.4);
-  overheadCard.lookAt(0, 0, 0);
-  envScene.add(overheadCard);
+  // 1. Overhead white specular strip
+  const overheadStrip = new THREE.Mesh(
+    new THREE.PlaneGeometry(8.8, 1.35),
+    new THREE.MeshBasicMaterial({
+      color: new THREE.Color('#FFFFFF').multiplyScalar(2.5),
+      side: THREE.DoubleSide,
+    }),
+  );
+  overheadStrip.position.set(0, 7, 0.4);
+  overheadStrip.lookAt(0, 0, 0);
+  envScene.add(overheadStrip);
 
-  // 2. Large upper-right white key softbox ([6, 3, 5])
-  const keyGeo = new THREE.PlaneGeometry(6.8, 5.0);
-  const keyMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color('#FFFFFF').multiplyScalar(2.2),
-    side: THREE.DoubleSide,
-  });
-  const keyCard = new THREE.Mesh(keyGeo, keyMat);
-  keyCard.position.set(6, 3, 5);
-  keyCard.lookAt(0, 0, 0);
-  envScene.add(keyCard);
+  // 2. Upper-right white key softbox
+  const keySoftbox = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.8, 5.0),
+    new THREE.MeshBasicMaterial({
+      color: new THREE.Color('#FFFFFF').multiplyScalar(2.3),
+      side: THREE.DoubleSide,
+    }),
+  );
+  keySoftbox.position.set(6, 3.2, 5);
+  keySoftbox.lookAt(0, 0, 0);
+  envScene.add(keySoftbox);
 
-  // 3. Tall left-rear ice-periwinkle rim strip ([-7, 2, -3])
-  const rimGeo = new THREE.PlaneGeometry(2.6, 11.0);
-  const rimMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color('#8DA6FF').multiplyScalar(2.0),
-    side: THREE.DoubleSide,
-  });
-  const rimCard = new THREE.Mesh(rimGeo, rimMat);
-  rimCard.position.set(-7, 2, -3);
-  rimCard.lookAt(0, 0, 0);
-  envScene.add(rimCard);
+  // 3. Left-rear #85A0FF periwinkle rim strip
+  const rimStrip = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.6, 11.2),
+    new THREE.MeshBasicMaterial({
+      color: new THREE.Color('#85A0FF').multiplyScalar(2.1),
+      side: THREE.DoubleSide,
+    }),
+  );
+  rimStrip.position.set(-7, 2, -3);
+  rimStrip.lookAt(0, 0, 0);
+  envScene.add(rimStrip);
 
-  // 4. Subtle lower-right neutral fill panel ([5, -3, 3])
-  const fillGeo = new THREE.PlaneGeometry(5.5, 4.0);
-  const fillMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color('#C9D2E8').multiplyScalar(1.15),
-    side: THREE.DoubleSide,
-  });
-  const fillCard = new THREE.Mesh(fillGeo, fillMat);
-  fillCard.position.set(5, -3, 3);
+  // 4. Lower-right subtle #C5CEE4 fill card
+  const fillCard = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.6, 4.0),
+    new THREE.MeshBasicMaterial({
+      color: new THREE.Color('#C5CEE4').multiplyScalar(1.15),
+      side: THREE.DoubleSide,
+    }),
+  );
+  fillCard.position.set(5, -3.2, 3.2);
   fillCard.lookAt(0, 0, 0);
   envScene.add(fillCard);
 
@@ -115,7 +117,7 @@ function buildDarkCardStudioEnvironment(
   return envRenderTarget;
 }
 
-function createGroundShadowMesh(): {
+function createContactShadowMesh(): {
   mesh: THREE.Mesh;
   material: THREE.MeshBasicMaterial;
   baseOpacity: number;
@@ -127,9 +129,9 @@ function createGroundShadowMesh(): {
 
   if (ctx) {
     const gradient = ctx.createRadialGradient(128, 128, 8, 128, 128, 124);
-    gradient.addColorStop(0, 'rgba(28, 39, 71, 1)');
-    gradient.addColorStop(0.45, 'rgba(28, 39, 71, 0.42)');
-    gradient.addColorStop(1, 'rgba(28, 39, 71, 0)');
+    gradient.addColorStop(0, 'rgba(27, 37, 68, 1)');
+    gradient.addColorStop(0.45, 'rgba(27, 37, 68, 0.42)');
+    gradient.addColorStop(1, 'rgba(27, 37, 68, 0)');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 256, 256);
   }
@@ -137,7 +139,7 @@ function createGroundShadowMesh(): {
   const texture = new THREE.CanvasTexture(shadowCanvas);
   texture.colorSpace = THREE.SRGBColorSpace;
 
-  const baseOpacity = 0.16;
+  const baseOpacity = 0.18;
   const geometry = new THREE.PlaneGeometry(2.15, 0.78);
   const material = new THREE.MeshBasicMaterial({
     map: texture,
@@ -147,16 +149,17 @@ function createGroundShadowMesh(): {
   });
 
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = 'groundShadow';
+  mesh.name = 'contactShadow';
   mesh.renderOrder = -1;
 
   return { mesh, material, baseOpacity };
 }
 
 export function createToothScene(options: ToothSceneOptions): ToothSceneController {
-  const { canvas, glowElement, reducedMotion = false } = options;
+  const { canvas, glowElement } = options;
 
-  let isDisposed = false;
+  // Fresh per-instance disposal guard (React StrictMode safe)
+  let disposed = false;
   let rafId = 0;
 
   const renderer = new THREE.WebGLRenderer({
@@ -174,18 +177,17 @@ export function createToothScene(options: ToothSceneOptions): ToothSceneControll
   const scene = new THREE.Scene();
 
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
-  const envRenderTarget = buildDarkCardStudioEnvironment(pmremGenerator);
+  const envRenderTarget = buildCustomDarkStudioEnv(pmremGenerator);
   scene.environment = envRenderTarget.texture;
 
-  // Low underside fill + strong key and periwinkle rim for crisp dark-blue sculptural shadows
-  const hemiLight = new THREE.HemisphereLight('#E8EEFF', '#3A4668', 0.38);
+  const hemiLight = new THREE.HemisphereLight('#E8EEFF', '#2E3A59', 0.36);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight('#FFFFFF', 1.75);
+  const keyLight = new THREE.DirectionalLight('#FFFFFF', 1.8);
   keyLight.position.set(4, 6, 5);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight('#6985FF', 2.3);
+  const rimLight = new THREE.DirectionalLight('#6380FF', 2.4);
   rimLight.position.set(-5, 2, -4);
   scene.add(rimLight);
 
@@ -203,8 +205,8 @@ export function createToothScene(options: ToothSceneOptions): ToothSceneControll
   const rig = buildProceduralTooth();
   toothPivot.add(rig.root);
 
-  const groundShadow = createGroundShadowMesh();
-  scene.add(groundShadow.mesh);
+  const contactShadow = createContactShadowMesh();
+  scene.add(contactShadow.mesh);
 
   const crownMaterials: Array<{ material: THREE.Material; baseOpacity: number }> = [
     { material: rig.enamelMaterial, baseOpacity: 1.0 },
@@ -217,12 +219,22 @@ export function createToothScene(options: ToothSceneOptions): ToothSceneControll
   let activeImplantGroup: THREE.Object3D = rig.implantGroup;
   let glbHasImplant = false;
 
-  // Attempt optional GLB upgrade; silently keep procedural tooth on 404 or parse fallback
+  const prefersReducedMotion =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false;
+
+  console.log('ALBA_TOOTH_V2_LOADED', {
+    hasRoots: false,
+    reducedMotion: prefersReducedMotion,
+  });
+
+  // Attempt optional GLB upgrade; silently fall back to procedural tooth on 404
   const gltfLoader = new GLTFLoader();
   void gltfLoader
     .loadAsync('/models/tooth.glb')
     .then((gltf) => {
-      if (isDisposed) {
+      if (disposed) {
         disposeObject3D(gltf.scene);
         return;
       }
@@ -241,7 +253,7 @@ export function createToothScene(options: ToothSceneOptions): ToothSceneControll
         glbRoot.scale.setScalar(scaleFactor);
         glbRoot.position.set(
           -center.x * scaleFactor,
-          -center.y * scaleFactor + 0.2,
+          -center.y * scaleFactor + 0.22,
           -center.z * scaleFactor,
         );
       }
@@ -299,11 +311,11 @@ export function createToothScene(options: ToothSceneOptions): ToothSceneControll
       rig.root.add(glbRoot);
     })
     .catch(() => {
-      // Expected during prototype when public/models/tooth.glb is absent; keep procedural rig.
+      // Expected when public/models/tooth.glb is absent; keep procedural rig.
     });
 
   const handleResize = () => {
-    if (isDisposed) {
+    if (disposed) {
       return;
     }
     viewportWidth = Math.max(canvas.clientWidth || window.innerWidth, 1);
@@ -337,7 +349,7 @@ export function createToothScene(options: ToothSceneOptions): ToothSceneControll
   const projectedVec = new THREE.Vector3();
 
   const animate = (now: number) => {
-    if (isDisposed) {
+    if (disposed) {
       return;
     }
     rafId = window.requestAnimationFrame(animate);
@@ -366,29 +378,30 @@ export function createToothScene(options: ToothSceneOptions): ToothSceneControll
     const halfW = halfH * camera.aspect;
     const laneScale = computeResponsiveLaneScale(viewportWidth);
 
-    const idleFloatY = reducedMotion ? 0 : Math.sin(elapsed * 1.25) * 0.11;
-    const idleSwayY = reducedMotion ? 0 : Math.sin(elapsed * 0.7) * 0.1;
-    const implantBreathY = reducedMotion ? 0 : Math.sin(elapsed * 1.25 - 0.6) * 0.035;
+    // Unmistakable gentle organic idle motion
+    const crownBobY = Math.sin(elapsed * 1.35) * 0.14;
+    const crownSwayY = Math.sin(elapsed * 0.75) * 0.18;
+    const implantLagY = Math.sin(elapsed * 1.35 - 0.6) * 0.045;
 
     const worldX = currentTargetX * laneScale * halfW;
-    const worldY = currentTargetY * halfH + idleFloatY;
+    const worldY = currentTargetY * halfH + crownBobY;
 
     const narrowFitScale = THREE.MathUtils.clamp(halfW / 1.35, 0.72, 1.0);
     const effectiveScale = Math.max(currentScale * narrowFitScale, 0.001);
 
     toothPivot.position.set(worldX, worldY, 0);
     toothPivot.scale.setScalar(effectiveScale);
-    toothPivot.rotation.set(currentRotX, currentRotY + idleSwayY, currentRotZ);
+    toothPivot.rotation.set(currentRotX, currentRotY + crownSwayY, currentRotZ);
 
-    // Coaxial straight implant slide + smooth fade out after Hero
+    // Coaxial straight implant slide + linked lag + smooth fade out after Hero
     const implantFade = 1 - smoothstep(1.0, 1.65, currentImplantOffset);
     const implantFinalOpacity = currentOpacity * implantFade;
 
     if (!glbHasImplant) {
-      const seatedY = -0.34;
-      activeImplantGroup.position.set(0, seatedY - currentImplantOffset * 0.76 + implantBreathY, 0);
+      const seatedY = -0.32;
+      activeImplantGroup.position.set(0, seatedY - currentImplantOffset * 0.76 + implantLagY, 0);
     } else {
-      activeImplantGroup.position.set(0, -currentImplantOffset * 0.76 + implantBreathY, 0);
+      activeImplantGroup.position.set(0, -currentImplantOffset * 0.76 + implantLagY, 0);
     }
     activeImplantGroup.visible = implantFinalOpacity > 0.01;
 
@@ -401,17 +414,17 @@ export function createToothScene(options: ToothSceneOptions): ToothSceneControll
       entry.material.opacity = entry.baseOpacity * implantFinalOpacity;
     }
 
-    // Ground shadow breathes inversely with hover height underneath the implant tip
-    const floatNormalized = idleFloatY / 0.11;
-    const shadowScale = (1 - floatNormalized * 0.09) * effectiveScale;
+    // Elliptical #1B2544 contact shadow shrinks/expands inversely to bob height
+    const bobNormalized = crownBobY / 0.14; // -1..+1
+    const shadowScale = (1 - bobNormalized * 0.1) * effectiveScale;
     const shadowBaseY =
       currentTargetY * halfH +
-      (implantFinalOpacity > 0.1 ? -1.94 : -0.84) * effectiveScale;
-    groundShadow.mesh.position.set(worldX, shadowBaseY, -0.2);
-    groundShadow.mesh.scale.set(shadowScale, shadowScale, 1);
-    groundShadow.material.opacity =
-      groundShadow.baseOpacity * (1 - floatNormalized * 0.14) * currentOpacity;
-    groundShadow.mesh.visible = currentOpacity > 0.01;
+      (implantFinalOpacity > 0.1 ? -1.92 : -0.84) * effectiveScale;
+    contactShadow.mesh.position.set(worldX, shadowBaseY, -0.2);
+    contactShadow.mesh.scale.set(shadowScale, shadowScale, 1);
+    contactShadow.material.opacity =
+      contactShadow.baseOpacity * (1 - bobNormalized * 0.15) * currentOpacity;
+    contactShadow.mesh.visible = currentOpacity > 0.01;
 
     if (glowElement) {
       projectedVec.set(worldX, worldY, 0).project(camera);
@@ -438,10 +451,10 @@ export function createToothScene(options: ToothSceneOptions): ToothSceneControll
 
   return {
     dispose: () => {
-      if (isDisposed) {
+      if (disposed) {
         return;
       }
-      isDisposed = true;
+      disposed = true;
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleResize);
       resizeObserver?.disconnect();

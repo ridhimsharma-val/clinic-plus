@@ -16,11 +16,11 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 /**
- * Sculpted anatomical molar crown with a p = 3.0 superellipse footprint,
- * tapered circular cervical docking collar, taut mid-body, and 4 smooth cusps.
- * Contains zero roots.
+ * Structured squircle anatomical molar crown (p = 3.0) with a tapered ~0.45
+ * circular seating collar, taut mid-body, and 4 smooth cusps dipping into a
+ * central developmental fossa. Zero roots.
  */
-function createSquircleMolarCrownGeometry(): THREE.BufferGeometry {
+function createSquircleCrownGeometry(): THREE.BufferGeometry {
   const geometry = new THREE.SphereGeometry(1, 128, 96);
   const pos = geometry.attributes.position;
 
@@ -36,63 +36,54 @@ function createSquircleMolarCrownGeometry(): THREE.BufferGeometry {
     // Superellipse / squircle modifier (p = 3.0)
     const sq = Math.pow(
       Math.max(
-        Math.pow(Math.abs(Math.cos(theta)), 3.0) + Math.pow(Math.abs(Math.sin(theta)), 3.0),
+        Math.pow(Math.abs(Math.cos(theta)), 3) + Math.pow(Math.abs(Math.sin(theta)), 3),
         1e-5,
       ),
-      -1 / 3.0,
+      -1 / 3,
     );
 
-    // Keep bottom cervical collar circular (radius ~0.46) and smoothly blend into squircle above t > 0.25
-    const squircleBlend = smoothstep(0.16, 0.42, t);
-    const angularScale = THREE.MathUtils.lerp(1.0, sq, squircleBlend);
+    // Smoothly transition from circular collar (t < 0.25) to squircle crown body
+    const sqBlend = smoothstep(0.18, 0.4, t);
+    const angularScale = THREE.MathUtils.lerp(1.0, sq, sqBlend);
 
-    // Vertical width profile: narrow collar (t < 0.25 -> ~0.46), taut structured mid-body (t 0.3..0.75 -> ~0.72)
-    let targetWidthScale: number;
+    // Width profile: ~0.45 collar at bottom (t < 0.25), taut ~0.70–0.74 mid-crown
+    let radialScale: number;
     if (t < 0.25) {
       const collarT = smoothstep(0.02, 0.25, t);
-      targetWidthScale = THREE.MathUtils.lerp(0.62, 0.56, collarT);
-    } else if (t < 0.75) {
-      const bodyT = smoothstep(0.25, 0.75, t);
-      targetWidthScale = THREE.MathUtils.lerp(0.56, 0.8, bodyT);
+      radialScale = THREE.MathUtils.lerp(0.56, 0.54, collarT);
+    } else if (t < 0.72) {
+      const midT = smoothstep(0.25, 0.72, t);
+      radialScale = THREE.MathUtils.lerp(0.54, 0.76, midT);
     } else {
-      const shoulderT = smoothstep(0.75, 0.98, t);
-      targetWidthScale = THREE.MathUtils.lerp(0.8, 0.92, shoulderT);
+      const topT = smoothstep(0.72, 0.98, t);
+      radialScale = THREE.MathUtils.lerp(0.76, 0.88, topT);
     }
 
-    // Remap horizontal coordinates cleanly while preserving pole convergence at rXZ -> 0
-    const finalX = x * targetWidthScale * angularScale;
-    const finalZ = z * targetWidthScale * angularScale;
+    const outX = x * radialScale * angularScale;
+    const outZ = z * radialScale * angularScale;
 
-    // Height profile: slightly taller overall proportion (y *= 0.88)
-    let finalY = y * 0.88;
+    // Structured vertical proportion
+    let outY = y * 0.86;
 
-    // Flat / slightly concave circular porcelain base collar for docking over the abutment
+    // Flat circular porcelain seating collar floor at bottom without pinching normals
     if (t < 0.25) {
-      const baseT = smoothstep(0.25, 0.03, t);
-      finalY = THREE.MathUtils.lerp(finalY, -0.66, baseT * 0.52);
-      const concaveSocket = 0.075 * baseT * Math.exp(-Math.pow(rXZ / 0.52, 2));
-      finalY += concaveSocket;
+      const floorT = smoothstep(0.25, 0.04, t);
+      outY = THREE.MathUtils.lerp(outY, -0.64, floorT * 0.48);
     }
 
-    // 4 smooth diagonal cusps (t > 0.65) dipping into a central developmental cross-groove / fossa
+    // 4 smooth diagonal cusps (t > 0.65) dipping into a gentle central fossa
     if (t > 0.65) {
       const upperT = smoothstep(0.65, 0.92, t);
-      const cuspLobes = Math.pow(Math.max(0, Math.abs(Math.sin(2 * theta))), 1.6);
-      const cuspRadial = Math.exp(-Math.pow((rXZ - 0.56) / 0.29, 2));
-      const cuspBump = 0.1 * cuspLobes * cuspRadial;
+      const cuspLobes = Math.pow(Math.abs(Math.sin(2 * theta)), 1.4);
+      const cuspRadial = Math.exp(-Math.pow((rXZ - 0.55) / 0.29, 2));
+      const cuspBump = 0.09 * cuspLobes * cuspRadial;
 
-      const centralFossa = 0.085 * Math.exp(-Math.pow(rXZ / 0.3, 2));
-      const crossGroove =
-        0.025 *
-        Math.pow(Math.max(0, Math.abs(Math.cos(2 * theta))), 2.0) *
-        smoothstep(0.08, 0.34, rXZ) *
-        (1 - smoothstep(0.54, 0.9, rXZ));
-
-      finalY = THREE.MathUtils.lerp(finalY, 0.72, upperT * 0.25);
-      finalY += upperT * (cuspBump - centralFossa - crossGroove);
+      const centralFossa = 0.078 * Math.exp(-Math.pow(rXZ / 0.3, 2));
+      outY = THREE.MathUtils.lerp(outY, 0.71, upperT * 0.22);
+      outY += upperT * (cuspBump - centralFossa);
     }
 
-    pos.setXYZ(i, finalX, finalY, finalZ);
+    pos.setXYZ(i, outX, outY, outZ);
   }
 
   pos.needsUpdate = true;
@@ -101,7 +92,7 @@ function createSquircleMolarCrownGeometry(): THREE.BufferGeometry {
 }
 
 /**
- * Part 1: Top anodized chamfered seating collar (dark slate #283146).
+ * 1. Dark anodized seating collar (#222B3F).
  */
 function createAnodizedCollarGeometry(): THREE.LatheGeometry {
   const profile: THREE.Vector2[] = [
@@ -109,8 +100,8 @@ function createAnodizedCollarGeometry(): THREE.LatheGeometry {
     new THREE.Vector2(0.185, 0.0),
     new THREE.Vector2(0.225, -0.028),
     new THREE.Vector2(0.225, -0.105),
-    new THREE.Vector2(0.255, -0.138),
-    new THREE.Vector2(0.0, -0.138),
+    new THREE.Vector2(0.255, -0.136),
+    new THREE.Vector2(0.0, -0.136),
   ];
   const geometry = new THREE.LatheGeometry(profile, 64);
   geometry.computeVertexNormals();
@@ -118,18 +109,18 @@ function createAnodizedCollarGeometry(): THREE.LatheGeometry {
 }
 
 /**
- * Part 2: Brushed flared abutment neck (#6B7792).
+ * 2. Flared brushed abutment neck (#64708C).
  */
 function createFlaredAbutmentGeometry(): THREE.LatheGeometry {
   const profile: THREE.Vector2[] = [
-    new THREE.Vector2(0.0, -0.136),
-    new THREE.Vector2(0.255, -0.136),
-    new THREE.Vector2(0.32, -0.195),
+    new THREE.Vector2(0.0, -0.134),
+    new THREE.Vector2(0.255, -0.134),
+    new THREE.Vector2(0.32, -0.192),
     new THREE.Vector2(0.335, -0.235),
-    new THREE.Vector2(0.335, -0.31),
-    new THREE.Vector2(0.285, -0.365),
-    new THREE.Vector2(0.255, -0.388),
-    new THREE.Vector2(0.0, -0.388),
+    new THREE.Vector2(0.335, -0.308),
+    new THREE.Vector2(0.285, -0.362),
+    new THREE.Vector2(0.255, -0.386),
+    new THREE.Vector2(0.0, -0.386),
   ];
   const geometry = new THREE.LatheGeometry(profile, 64);
   geometry.computeVertexNormals();
@@ -137,33 +128,33 @@ function createFlaredAbutmentGeometry(): THREE.LatheGeometry {
 }
 
 /**
- * Part 3: Precision tapered screw body with 10 crisp V-threads and rounded apex (#4F5B73).
+ * 3. Tapered screw body with 10 crisp V-threads (#465169).
  */
 function createTaperedScrewGeometry(): THREE.LatheGeometry {
   const profile: THREE.Vector2[] = [
-    new THREE.Vector2(0.0, -0.385),
-    new THREE.Vector2(0.255, -0.385),
-    new THREE.Vector2(0.255, -0.44),
+    new THREE.Vector2(0.0, -0.384),
+    new THREE.Vector2(0.255, -0.384),
+    new THREE.Vector2(0.255, -0.438),
   ];
 
   const threadCount = 10;
-  const startY = -0.445;
+  const startY = -0.442;
   const pitch = 0.076;
 
   for (let i = 0; i < threadCount; i += 1) {
     const frac = i / (threadCount - 1);
-    const outerR = THREE.MathUtils.lerp(0.268, 0.145, frac);
+    const outerR = THREE.MathUtils.lerp(0.268, 0.144, frac);
     const innerR = outerR - THREE.MathUtils.lerp(0.052, 0.034, frac);
 
     const yTop = startY - i * pitch;
-    const yVCrest = yTop - pitch * 0.34;
-    const yVValley = yTop - pitch * 0.78;
+    const yCrest = yTop - pitch * 0.34;
+    const yValley = yTop - pitch * 0.78;
     const yNext = yTop - pitch;
 
     profile.push(
       new THREE.Vector2(innerR, yTop),
-      new THREE.Vector2(outerR, yVCrest),
-      new THREE.Vector2(innerR, yVValley),
+      new THREE.Vector2(outerR, yCrest),
+      new THREE.Vector2(innerR, yValley),
       new THREE.Vector2(innerR, yNext),
     );
   }
@@ -182,59 +173,56 @@ function createTaperedScrewGeometry(): THREE.LatheGeometry {
 }
 
 export function buildProceduralTooth(): ProceduralToothRig {
-  console.info('[AlbaDental 3D] Building squircle molar crown & 3-part coaxial titanium implant');
-
   const root = new THREE.Group();
-  root.name = 'proceduralTooth';
+  root.name = 'proceduralToothV2';
 
   const enamelMaterial = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#CDD5E8'),
+    color: '#CBD4E8',
     roughness: 0.16,
-    metalness: 0.0,
+    metalness: 0,
     clearcoat: 1.0,
     clearcoatRoughness: 0.06,
     ior: 1.56,
-    reflectivity: 0.95,
     sheen: 0.5,
-    sheenRoughness: 0.32,
-    sheenColor: new THREE.Color('#8FA8FF'),
+    sheenRoughness: 0.3,
+    sheenColor: '#89A3FF',
     transparent: true,
-    opacity: 1.0,
+    opacity: 1,
   });
 
   const collarMaterial = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#283146'),
+    color: '#222B3F',
     metalness: 0.88,
     roughness: 0.28,
-    envMapIntensity: 1.25,
+    envMapIntensity: 1.3,
     transparent: true,
-    opacity: 1.0,
+    opacity: 1,
   });
 
   const abutmentMaterial = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#6B7792'),
+    color: '#64708C',
     metalness: 0.94,
     roughness: 0.2,
     envMapIntensity: 1.35,
     transparent: true,
-    opacity: 1.0,
+    opacity: 1,
   });
 
   const screwMaterial = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#4F5B73'),
-    metalness: 0.95,
+    color: '#465169',
+    metalness: 0.96,
     roughness: 0.22,
-    envMapIntensity: 1.45,
+    envMapIntensity: 1.5,
     transparent: true,
-    opacity: 1.0,
+    opacity: 1,
   });
 
   // Crown-only group (zero roots)
   const crownGroup = new THREE.Group();
   crownGroup.name = 'crownGroup';
 
-  const crownMesh = new THREE.Mesh(createSquircleMolarCrownGeometry(), enamelMaterial);
-  crownMesh.name = 'squircleMolarCrown';
+  const crownMesh = new THREE.Mesh(createSquircleCrownGeometry(), enamelMaterial);
+  crownMesh.name = 'squircleCrown';
   crownGroup.add(crownMesh);
 
   // Normalize crown height to ~1.58 world units positioned above origin for balanced hero composition
@@ -250,22 +238,22 @@ export function buildProceduralTooth(): ProceduralToothRig {
   crownGroup.scale.setScalar(normalizeScale);
   crownGroup.position.set(
     -crownCenter.x * normalizeScale,
-    -crownCenter.y * normalizeScale + 0.2,
+    -crownCenter.y * normalizeScale + 0.22,
     -crownCenter.z * normalizeScale,
   );
 
-  // Coaxial 3-part titanium implant assembly (X = 0, Z = 0, zero sideways tilt)
+  // Coaxial 3-part implant assembly at X = 0, Z = 0 directly beneath crown
   const implantGroup = new THREE.Group();
   implantGroup.name = 'implantGroup';
 
   const collarMesh = new THREE.Mesh(createAnodizedCollarGeometry(), collarMaterial);
-  collarMesh.name = 'anodizedSeatingCollar';
+  collarMesh.name = 'anodizedCollar';
 
   const abutmentMesh = new THREE.Mesh(createFlaredAbutmentGeometry(), abutmentMaterial);
-  abutmentMesh.name = 'flaredAbutmentNeck';
+  abutmentMesh.name = 'flaredAbutment';
 
   const screwMesh = new THREE.Mesh(createTaperedScrewGeometry(), screwMaterial);
-  screwMesh.name = 'taperedTitaniumScrew';
+  screwMesh.name = 'taperedScrew';
 
   implantGroup.add(collarMesh, abutmentMesh, screwMesh);
   implantGroup.scale.setScalar(normalizeScale * 0.92);
