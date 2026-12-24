@@ -68,6 +68,34 @@ export function AlternatingSection({
           },
         },
       );
+
+      // Gentle inside-card stagger (up to 5 top-level groups, play once so fast scroll never dims copy)
+      const taggedTargets = panelEl.querySelectorAll<HTMLElement>('[data-stagger]');
+      const cardChildren =
+        taggedTargets.length > 0
+          ? Array.from(taggedTargets).slice(0, 5)
+          : Array.from(panelEl.querySelectorAll<HTMLElement>(':scope > * > *')).slice(0, 5);
+
+      if (cardChildren.length > 0) {
+        gsap.fromTo(
+          cardChildren,
+          { opacity: 0, y: 12 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.45,
+            stagger: 0.055,
+            delay: 0.1,
+            ease: 'power2.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: sectionEl,
+              start: 'top 82%',
+              toggleActions: 'play none none none',
+            },
+          },
+        );
+      }
     }, sectionRef);
 
     return () => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { useLenis } from '../../hooks/useLenisGsap';
 
@@ -15,20 +15,132 @@ const NAV_LINKS: NavLinkItem[] = [
   { label: 'FAQs', href: '#plans-faq' },
 ];
 
+const OBSERVED_SECTION_IDS = [
+  'hero',
+  'services',
+  'technology',
+  'results',
+  'team',
+  'plans-faq',
+  'book',
+] as const;
+
 export function Navbar() {
   const { scrollTo } = useLenis();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState<string | null>(null);
 
+  const progressTrackRef = useRef<HTMLDivElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const indicatorRef = useRef<HTMLSpanElement | null>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+
+  // Scroll glass state + zero-rerender 2px progress hairline via rAF
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 40);
+    let rafId = 0;
+
+    const updateScrollUi = () => {
+      rafId = 0;
+      const y = window.scrollY;
+      setScrolled(y > 40);
+
+      const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      const progress = Math.min(1, Math.max(0, y / maxScroll));
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
+      }
+      if (progressTrackRef.current) {
+        progressTrackRef.current.style.opacity = y < 20 ? '0' : '1';
+      }
     };
 
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateScrollUi);
+      }
+    };
+
+    updateScrollUi();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+
+    return () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   }, []);
+
+  // Observe visible section for active nav pill
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const navHrefSet = new Set(NAV_LINKS.map((item) => item.href));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const href = `#${entry.target.id}`;
+            if (navHrefSet.has(href)) {
+              setActiveHref(href);
+            } else {
+              // Clear active state on #hero or #book
+              setActiveHref(null);
+            }
+          }
+        }
+      },
+      { rootMargin: '-38% 0px -52% 0px', threshold: 0 },
+    );
+
+    OBSERVED_SECTION_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        observer.observe(el);
+      }
+    });
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  const syncIndicator = useCallback(() => {
+    const indicator = indicatorRef.current;
+    if (!indicator) {
+      return;
+    }
+
+    if (!activeHref) {
+      indicator.style.opacity = '0';
+      return;
+    }
+
+    const linkEl = linkRefs.current[activeHref];
+    if (!linkEl) {
+      indicator.style.opacity = '0';
+      return;
+    }
+
+    indicator.style.width = `${linkEl.offsetWidth}px`;
+    indicator.style.transform = `translateX(${linkEl.offsetLeft}px) translateY(-50%)`;
+    indicator.style.opacity = '1';
+  }, [activeHref]);
+
+  useEffect(() => {
+    syncIndicator();
+    window.addEventListener('resize', syncIndicator, { passive: true });
+    return () => {
+      window.removeEventListener('resize', syncIndicator);
+    };
+  }, [syncIndicator]);
 
   const handleNavigate = (href: string) => {
     setMobileOpen(false);
@@ -76,20 +188,39 @@ export function Navbar() {
           </span>
         </a>
 
-        <div className="hidden lg:flex items-center gap-8">
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavigate(item.href);
-              }}
-              className="text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap"
-            >
-              {item.label}
-            </a>
-          ))}
+        {/* Desktop Links with Sliding Active Pill */}
+        <div className="relative hidden lg:flex items-center gap-1">
+          <span
+            ref={indicatorRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-1/2 h-8 rounded-full bg-[var(--accent-soft)] opacity-0 transition-[transform,width,opacity] duration-300 ease-out will-change-transform"
+          />
+
+          {NAV_LINKS.map((item) => {
+            const isActive = activeHref === item.href;
+
+            return (
+              <a
+                key={item.href}
+                ref={(el) => {
+                  linkRefs.current[item.href] = el;
+                }}
+                href={item.href}
+                aria-current={isActive ? 'location' : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavigate(item.href);
+                }}
+                className={`relative z-10 px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
+                  isActive
+                    ? 'text-[var(--accent-hover)]'
+                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
         </div>
 
         <div className="flex items-center gap-3">
@@ -116,6 +247,18 @@ export function Navbar() {
           </button>
         </div>
       </nav>
+
+      {/* 2px Scroll Progress Hairline */}
+      <div
+        ref={progressTrackRef}
+        aria-hidden="true"
+        className="h-[2px] w-full absolute bottom-0 left-0 right-0 pointer-events-none opacity-0 transition-opacity duration-200"
+      >
+        <div
+          ref={progressBarRef}
+          className="h-full bg-[var(--accent)] origin-left scale-x-0 will-change-transform"
+        />
+      </div>
 
       {mobileOpen && (
         <div className="lg:hidden bg-white/95 backdrop-blur-xl border-b border-[var(--border-subtle)] px-6 pb-6 pt-2">

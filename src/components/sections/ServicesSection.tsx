@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
 import { Activity, ArrowUpRight, Layers, ShieldCheck, Smile, Sparkles, Sun } from 'lucide-react';
 import { DENTAL_SERVICES } from '../../data/clinic';
@@ -9,6 +9,7 @@ import { ServiceDetailModal } from '../ui/ServiceDetailModal';
 
 export interface ServicesSectionProps {
   onBookTreatment: (treatmentName: string) => void;
+  onDrawerOpenChange?: (isOpen: boolean) => void;
 }
 
 const SERVICE_ICONS: Record<string, ComponentType<{ className?: string }>> = {
@@ -24,8 +25,15 @@ function formatStartingPrice(raw: string): string {
   return raw.replace(/^from\s+/i, 'From ');
 }
 
-export function ServicesSection({ onBookTreatment }: ServicesSectionProps) {
+export function ServicesSection({
+  onBookTreatment,
+  onDrawerOpenChange,
+}: ServicesSectionProps) {
   const [activeService, setActiveService] = useState<DentalService | null>(null);
+
+  useEffect(() => {
+    onDrawerOpenChange?.(activeService !== null);
+  }, [activeService, onDrawerOpenChange]);
 
   return (
     <AlternatingSection

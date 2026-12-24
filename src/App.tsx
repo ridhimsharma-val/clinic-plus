@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Footer } from './components/layout/Footer';
+import { MobileQuickBar } from './components/layout/MobileQuickBar';
 import { Navbar } from './components/layout/Navbar';
 import { AboutSection } from './components/sections/AboutSection';
 import { BookingSection } from './components/sections/BookingSection';
@@ -21,6 +22,7 @@ function AppShell() {
   const { lenis } = useLenis();
   const [selectedTreatment, setSelectedTreatment] = useState<string>('');
   const [selectedDoctor, setSelectedDoctor] = useState<string>('');
+  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
 
   const scrollToSection = useCallback(
     (selector: string) => {
@@ -55,6 +57,7 @@ function AppShell() {
             setSelectedTreatment(treatmentName);
             scrollToSection('#book');
           }}
+          onDrawerOpenChange={setIsDrawerOpen}
         />
         <TechnologySection />
         <ProcessSection onStartBooking={() => scrollToSection('#book')} />
@@ -88,6 +91,10 @@ function AppShell() {
       </main>
 
       <Footer onNavigate={scrollToSection} />
+      <MobileQuickBar
+        isDrawerOpen={isDrawerOpen}
+        onBookVisit={() => scrollToSection('#book')}
+      />
     </div>
   );
 }
