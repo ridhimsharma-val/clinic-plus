@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ShieldCheck } from 'lucide-react';
 import { AlternatingSection } from '../layout/AlternatingSection';
+import { SectionLabel } from '../ui/SectionLabel';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -66,21 +67,24 @@ export function AboutSection() {
 
   return (
     <AlternatingSection id="about" toothSide="left" indexLabel="01 / 06" laneTag="ABOUT ALBA">
-      <div className="bg-[#F5F7FF] border border-[var(--border-subtle)] rounded-[28px] p-8 lg:p-12">
-        <span className="bg-[var(--accent-soft)] text-[var(--accent-hover)] text-xs font-medium px-3.5 py-1.5 rounded-full inline-flex w-fit">
-          About Our Practice
-        </span>
+      <div className="bg-[var(--bg-ice)] border border-[var(--border-subtle)] rounded-[28px] p-7 sm:p-9 lg:p-12">
+        <SectionLabel>About Our Practice</SectionLabel>
 
-        <h2 className="mt-5 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.15] tracking-[-0.025em] text-[var(--ink-muted)] max-w-2xl">
-          We deliver personalised dental care with{' '}
-          <span className="text-[var(--ink-primary)]">modern precision</span> and calm comfort for
-          every smile.
+        <h2 className="font-display text-[clamp(1.8rem,3vw,2.6rem)] font-bold leading-[1.15] tracking-[-0.03em] text-balance mt-5">
+          <span className="text-[var(--ink-muted)] font-semibold">
+            We deliver personalised dental care with{' '}
+          </span>
+          <span className="text-[var(--ink-primary)]">modern precision</span>
+          <span className="text-[var(--ink-muted)] font-semibold">
+            {' '}
+            and calm comfort for every smile.
+          </span>
         </h2>
 
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-7 items-center mt-8">
           <div className="md:col-span-5">
             {imgFailed ? (
-              <div className="rounded-[20px] aspect-[4/3] w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col items-center justify-center p-6 text-center">
+              <div className="rounded-[20px] aspect-[4/3] w-full bg-gradient-to-br from-[#F5F7FF] to-[#E4E9FF] border border-[var(--border-subtle)] flex flex-col items-center justify-center p-6 text-center">
                 <div className="w-11 h-11 rounded-2xl bg-white text-[var(--accent)] flex items-center justify-center shadow-xs">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
@@ -104,24 +108,22 @@ export function AboutSection() {
 
           <div className="md:col-span-7 space-y-4 text-[15px] leading-[1.65] text-[var(--ink-secondary)]">
             <p>
-              Every visit starts with an unhurried conversation and a radiation-safe 3D intraoral
-              scan so you see exactly what your specialist sees—paired with an itemised written
-              roadmap and transparent upfront fees before any care begins.
+              Every visit begins with digital diagnosis and unhurried appointments—a radiation-safe
+              3D intraoral scan lets you see what your specialist sees before choosing any step.
             </p>
             <p>
-              From microprocessor-guided painless anaesthesia to seven-step European Class-B
-              autoclave sterilisation, our Sector 4 clinic replaces clinical rush with quiet,
-              hospital-grade precision.
+              You receive an itemised upfront ₹ estimate with zero hidden fees, paired with
+              microprocessor-guided comfort and hospital-grade European Class-B sterilisation.
             </p>
           </div>
         </div>
 
         <div
           ref={metricsRef}
-          className="grid grid-cols-3 gap-4 sm:gap-6 pt-7 mt-8 border-t border-[var(--border-subtle)]"
+          className="grid grid-cols-3 gap-5 pt-7 mt-8 border-t border-[var(--border-subtle)]"
         >
           <div>
-            <p className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink-primary)] tabular-nums">
+            <p className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tabular-nums tracking-[-0.03em] text-[var(--ink-primary)]">
               <span ref={satisfactionRef}>98%</span>
             </p>
             <p className="mt-1 text-xs sm:text-sm text-[var(--ink-secondary)]">
@@ -130,7 +132,7 @@ export function AboutSection() {
           </div>
 
           <div>
-            <p className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink-primary)] tabular-nums">
+            <p className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tabular-nums tracking-[-0.03em] text-[var(--ink-primary)]">
               <span ref={smilesRef}>4.2k+</span>
             </p>
             <p className="mt-1 text-xs sm:text-sm text-[var(--ink-secondary)]">
@@ -139,7 +141,7 @@ export function AboutSection() {
           </div>
 
           <div>
-            <p className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink-primary)] tabular-nums">
+            <p className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tabular-nums tracking-[-0.03em] text-[var(--ink-primary)]">
               <span ref={ratingRef}>4.9★</span>
             </p>
             <p className="mt-1 text-xs sm:text-sm text-[var(--ink-secondary)]">Verified Rating</p>

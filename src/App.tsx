@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AlternatingSection } from './components/layout/AlternatingSection';
 import { Navbar } from './components/layout/Navbar';
 import { AboutSection } from './components/sections/AboutSection';
@@ -52,14 +53,29 @@ function AlternatingPlaceholderCard({
 
 function AppShell() {
   useToothChoreography();
-  const { scrollTo } = useLenis();
+  const { lenis } = useLenis();
   const [selectedTreatment, setSelectedTreatment] = useState<string>('');
   const [selectedDoctor, setSelectedDoctor] = useState<string>('');
 
-  const handleBookTreatment = (name: string) => {
-    setSelectedTreatment(name);
-    scrollTo('#book');
-  };
+  const scrollToSection = useCallback(
+    (selector: string) => {
+      if (lenis) {
+        lenis.scrollTo(selector);
+        return;
+      }
+      document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
+    },
+    [lenis],
+  );
+
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   return (
     <div className="relative min-h-screen bg-canvas text-ink-primary font-sans overflow-x-clip">
@@ -69,9 +85,14 @@ function AppShell() {
       <main className="relative">
         <HeroSection />
         <AboutSection />
-        <ServicesSection onBookTreatment={handleBookTreatment} />
+        <ServicesSection
+          onBookTreatment={(treatmentName) => {
+            setSelectedTreatment(treatmentName);
+            scrollToSection('#book');
+          }}
+        />
         <TechnologySection />
-        <ProcessSection />
+        <ProcessSection onStartBooking={() => scrollToSection('#book')} />
 
         {/* Full-Width Pause Band: Results (Phase 4) */}
         <section

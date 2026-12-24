@@ -2,47 +2,24 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
-import { useLenis } from '../../hooks/useLenisGsap';
+import { JOURNEY_STEPS } from '../../data/clinic';
 import { AlternatingSection } from '../layout/AlternatingSection';
+import { SectionLabel } from '../ui/SectionLabel';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const PROCESS_STEPS = [
-  {
-    step: '01',
-    title: 'Book Your Visit',
-    description: 'Online or call in under a minute',
-    duration: '~2 min',
-  },
-  {
-    step: '02',
-    title: '3D Scan & Consultation',
-    description: 'Clear digital walkthrough of your teeth',
-    duration: '~30 min',
-  },
-  {
-    step: '03',
-    title: 'Personalised Plan',
-    description: 'Exact timeline and upfront ₹ fee breakdown',
-    duration: 'Same Day',
-  },
-  {
-    step: '04',
-    title: 'Gentle Treatment & Care',
-    description: 'Comfort checks and 6-month recall support',
-    duration: 'Ongoing',
-  },
-] as const;
+export interface ProcessSectionProps {
+  onStartBooking: () => void;
+}
 
-export function ProcessSection() {
-  const { scrollTo } = useLenis();
+export function ProcessSection({ onStartBooking }: ProcessSectionProps) {
   const timelineRef = useRef<HTMLDivElement | null>(null);
-  const lineRef = useRef<HTMLDivElement | null>(null);
+  const railRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const timelineEl = timelineRef.current;
-    const lineEl = lineRef.current;
-    if (!timelineEl || !lineEl) {
+    const railEl = railRef.current;
+    if (!timelineEl || !railEl) {
       return;
     }
 
@@ -57,7 +34,7 @@ export function ProcessSection() {
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        lineEl,
+        railEl,
         { scaleY: 0 },
         {
           scaleY: 1,
@@ -84,55 +61,60 @@ export function ProcessSection() {
       indexLabel="04 / 06"
       laneTag="PATIENT JOURNEY"
     >
-      <div className="bg-white border border-[var(--border-subtle)] rounded-[28px] p-8 lg:p-12">
-        <span className="bg-[var(--accent-soft)] text-[var(--accent-hover)] text-xs font-medium px-3.5 py-1.5 rounded-full inline-flex w-fit">
-          4-Step Visit Flow
-        </span>
+      <div className="bg-white border border-[var(--border-subtle)] shadow-[0_24px_60px_-30px_rgba(14,21,37,0.08)] rounded-[28px] p-7 sm:p-9 lg:p-12">
+        <SectionLabel>4-Step Visit Flow</SectionLabel>
 
-        <h2 className="mt-5 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]">
+        <h2 className="font-display text-[clamp(1.75rem,2.8vw,2.35rem)] font-bold tracking-[-0.03em] leading-[1.1] text-[var(--ink-primary)] mt-4">
           From First Hello to Confident Smile
         </h2>
 
-        <div ref={timelineRef} className="relative mt-8 pl-12 space-y-6">
-          {/* Vertical track behind step badges */}
+        <div ref={timelineRef} className="relative mt-9 pl-2">
+          {/* Static background rail + GSAP-animated periwinkle progress rail */}
           <div
             aria-hidden="true"
-            className="absolute left-[18px] top-4 bottom-4 w-px bg-[var(--border-subtle)]"
+            className="absolute left-[25px] top-5 bottom-5 w-px bg-[var(--border-subtle)]"
           />
           <div
-            ref={lineRef}
+            ref={railRef}
             aria-hidden="true"
-            className="absolute left-[18px] top-4 bottom-4 w-px bg-[var(--accent)] origin-top"
+            className="absolute left-[25px] top-5 bottom-5 w-px bg-[var(--accent)] origin-top"
           />
 
-          {PROCESS_STEPS.map((item) => (
-            <div
-              key={item.step}
-              className="relative rounded-2xl border border-[var(--border-subtle)] bg-[#F8F9FF] px-5 py-4 flex flex-wrap items-center justify-between gap-4"
-            >
-              <span className="absolute -left-12 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white border border-[var(--accent)]/40 text-[var(--accent)] font-mono-tech text-xs font-semibold flex items-center justify-center tabular-nums shadow-xs">
-                {item.step}
-              </span>
+          <div className="space-y-4">
+            {JOURNEY_STEPS.map((item) => (
+              <div key={item.id} className="relative flex items-start gap-4">
+                <span className="relative z-10 w-9 h-9 rounded-full bg-[var(--bg-ice)] border border-[var(--accent)]/30 text-[var(--accent-hover)] font-mono-tech text-xs font-medium tabular-nums flex items-center justify-center shrink-0 mt-1">
+                  {item.step}
+                </span>
 
-              <div>
-                <h3 className="font-display text-base lg:text-lg font-semibold text-[var(--ink-primary)]">
-                  {item.title}
-                </h3>
-                <p className="mt-0.5 text-sm text-[var(--ink-secondary)]">{item.description}</p>
+                <div className="flex-1 rounded-2xl border border-[var(--border-subtle)] bg-[#F8F9FF] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-[200px] flex-1">
+                    <h3 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                      {item.description}
+                    </p>
+                  </div>
+
+                  <span className="inline-flex items-center rounded-full bg-white border border-[var(--border-subtle)] px-3 py-1 font-mono-tech text-[11px] text-[var(--ink-muted)] tabular-nums shrink-0">
+                    {item.duration}
+                  </span>
+                </div>
               </div>
-
-              <span className="inline-flex items-center rounded-full bg-white border border-[var(--border-subtle)] px-3 py-1 font-mono-tech text-[11px] text-[var(--ink-muted)] tabular-nums shrink-0">
-                {item.duration}
-              </span>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-[var(--border-subtle)]">
+        <div className="pt-7 mt-8 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-4">
+          <p className="text-sm text-[var(--ink-secondary)]">
+            Zero surprise charges — every visit starts with a clear written plan.
+          </p>
+
           <button
             type="button"
-            onClick={() => scrollTo('#book')}
-            className="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium px-6 py-3 rounded-full inline-flex items-center gap-1.5 transition-colors active:scale-[0.985] cursor-pointer"
+            onClick={onStartBooking}
+            className="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-full px-6 py-3 text-sm font-medium inline-flex items-center gap-2 transition-colors active:scale-[0.985] cursor-pointer"
           >
             <span>Start Step 01 — Book Consultation</span>
             <ArrowUpRight className="w-4 h-4" />
